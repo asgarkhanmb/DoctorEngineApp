@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Maşın: göstəricilər, yürüş, servis tarixçəsi -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineIOS.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineIOS.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineIOS.Views"
+             x:Class="DoctorEngineIOS.Views.VehiclePage"
+             x:DataType="vm:VehicleViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{l:Tr garage_title}">
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{Binding Card.Title}" Subtitle="{Binding Card.Subtitle}" Icon="ic_car_w.png"
+                      ActionText="{l:Tr common_edit}" ActionCommand="{Binding EditCommand}" />
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Spacing="14" Padding="16,16,16,32">
+                    <Border Style="{StaticResource ErrorBox}" IsVisible="{Binding HasError}">
+                        <Label Text="{Binding ErrorMessage}" TextColor="#7F1D1D" FontSize="13" />
+                    </Border>
+
+                    <!-- ===== Xəbərdarlıq ===== -->
+                    <Border IsVisible="{Binding Card.HasAlert}" StrokeShape="RoundRectangle 16" StrokeThickness="0"
+                            BackgroundColor="{Binding Card.AlertBg}" Padding="16,12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label Text="{Binding Card.AlertText}" TextColor="{Binding Card.AlertColor}" FontFamily="BarlowBold" FontSize="14" VerticalOptions="Center" />
+                            <Border Grid.Column="1" Style="{StaticResource Pill}" BackgroundColor="{Binding Card.AlertColor}" Padding="12,6" v:Motion.Press="True">
+                                <Label Text="{l:Tr garage_book}" TextColor="White" FontFamily="BarlowBold" FontSize="12" />
+                                <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding BookCommand}" /></Border.GestureRecognizers>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- ===== Göstəricilər ===== -->
+                    <Border ClassId="reveal" Style="{StaticResource SoftCard}" Padding="18">
+                        <VerticalStackLayout Spacing="14">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Border WidthRequest="44" HeightRequest="44" StrokeShape="RoundRectangle 14" StrokeThickness="0" Background="{StaticResource NavyTile}" Padding="11">
+                                    <Image Source="ic_gauge_w.png" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
+                                    <Label Text="{l:Tr garage_mileage}" Style="{StaticResource Muted}" FontSize="12" />
+                                    <Label Text="{Binding Card.MileageText}" FontFamily="BarlowBold" FontSize="22"
+                                           TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                                </VerticalStackLayout>
+                                <Border Grid.Column="2" Style="{StaticResource Pill}" BackgroundColor="{AppThemeBinding Light={StaticResource PrimarySoft}, Dark=#33D81324}" VerticalOptions="Center" v:Motion.Press="True">
+                                    <Label Text="{l:Tr garage_update}" TextColor="{StaticResource Primary}" FontFamily="BarlowBold" FontSize="13" />
+                                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding UpdateMileageCommand}" /></Border.GestureRecognizers>
+                                </Border>
+                            </Grid>
+                            <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource BorderDark}}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{l:Tr garage_next_oil}" Style="{StaticResource Muted}" FontSize="12" />
+                                    <Label Text="{Binding Card.NextOilText}" FontFamily="BarlowBold" FontSize="15"
+                                           TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="{l:Tr garage_next_service}" Style="{StaticResource Muted}" FontSize="12" />
+                                    <Label Text="{Binding Card.NextServiceText}" FontFamily="BarlowBold" FontSize="15"
+                                           TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <ProgressBar IsVisible="{Binding Card.HasOilProgress}" Progress="{Binding Card.OilProgress}" ProgressColor="{StaticResource Primary}" />
+                            <Label IsVisible="{Binding Card.HasVin}" Text="{Binding Card.VinText}" Style="{StaticResource Muted}" FontSize="13" FontFamily="BarlowSemiBold" />
+                            <Label Text="{l:Tr garage_reminder_hint}" Style="{StaticResource Muted}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ===== Servis tarixçəsi ===== -->
+                    <Grid ColumnDefinitions="*,Auto" Margin="2,6,2,0">
+                        <Label Text="{l:Tr garage_history}" Style="{StaticResource SectionTitle}" FontSize="19" VerticalOptions="Center" />
+                        <Border Grid.Column="1" Style="{StaticResource Pill}" Background="{StaticResource PrimaryGradient}" v:Motion.Press="True">
+                            <Label Text="{l:Tr record_add_short}" TextColor="White" FontFamily="BarlowBold" FontSize="13" />
+                            <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding AddRecordCommand}" /></Border.GestureRecognizers>
+                        </Border>
+                    </Grid>
+                    <Label Text="{l:Tr garage_history_empty}" Style="{StaticResource Muted}" IsVisible="{Binding NoRecords}" Margin="2,0" />
+
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Records}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ServiceRecordItem">
+                                <Border v:Motion.Appear="True" v:Motion.Press="True" Style="{StaticResource SoftCard}" Padding="14">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Border WidthRequest="42" HeightRequest="42" StrokeShape="RoundRectangle 13" StrokeThickness="0" Background="{StaticResource PrimaryGradient}" Padding="11" VerticalOptions="Start">
+                                            <Image Source="{Binding Icon}" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                            <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                                            <Label Text="{Binding Meta}" Style="{StaticResource Muted}" FontSize="12" />
+                                            <Label Text="{Binding Dto.Notes}" IsVisible="{Binding HasNotes}" Style="{StaticResource Muted}" FontSize="13" MaxLines="3" LineBreakMode="TailTruncation" />
+                                            <Border IsVisible="{Binding FromDoctorEngine}" Style="{StaticResource Pill}" BackgroundColor="{AppThemeBinding Light={StaticResource PrimarySoft}, Dark=#33D81324}" Padding="8,3" Margin="0,4,0,0">
+                                                <Label Text="DoctorEngine" TextColor="{StaticResource Primary}" FontFamily="BarlowBold" FontSize="11" />
+                                            </Border>
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="2" Text="{Binding KindText}" Style="{StaticResource Muted}" FontSize="11" VerticalOptions="Start" />
+                                    </Grid>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:VehicleViewModel}}, Path=OpenRecordCommand, x:DataType=vm:VehicleViewModel}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

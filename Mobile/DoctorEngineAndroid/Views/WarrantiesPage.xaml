@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Zəmanətlərim: rəqəmsal zəmanət kartları -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineAndroid.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineAndroid.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineAndroid.Views"
+             x:Class="DoctorEngineAndroid.Views.WarrantiesPage"
+             x:DataType="vm:WarrantiesViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{l:Tr war_title}">
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{l:Tr war_title}" Subtitle="{l:Tr war_subtitle}" Icon="ic_shield_w.png"
+                      ActionText="{l:Tr war_scan}" ActionCommand="{Binding ScanCommand}" />
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Spacing="14" Padding="16,16,16,32">
+                    <Border Style="{StaticResource ErrorBox}" IsVisible="{Binding HasError}">
+                        <Label Text="{Binding ErrorMessage}" TextColor="#7F1D1D" FontSize="13" />
+                    </Border>
+
+                    <Border Style="{StaticResource SoftCard}" Padding="22" IsVisible="{Binding IsLoggedIn, Converter={StaticResource InvertedBool}}">
+                        <VerticalStackLayout Spacing="12">
+                            <Border Style="{StaticResource TileIcon}" Background="{StaticResource PrimaryGradient}"><Image Source="ic_shield_w.png" /></Border>
+                            <Label Text="{l:Tr war_login}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                            <Button Text="{l:Tr profile_login}" Command="{Binding LoginCommand}" />
+                            <Button Text="{l:Tr war_scan}" Style="{StaticResource LightButton}" Command="{Binding ScanCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource SoftCard}" Padding="22" IsVisible="{Binding IsEmpty}">
+                        <VerticalStackLayout Spacing="12">
+                            <Border Style="{StaticResource TileIcon}" Background="{StaticResource PrimaryGradient}"><Image Source="ic_shield_w.png" /></Border>
+                            <Label Text="{l:Tr war_empty}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <VerticalStackLayout Spacing="14" BindableLayout.ItemsSource="{Binding Items}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:WarrantyCard">
+                                <!-- Kart: bank kartı kimi tünd qradiyent -->
+                                <Border v:Motion.Appear="True" v:Motion.Press="True" StrokeShape="RoundRectangle 22" StrokeThickness="0"
+                                        Background="{StaticResource HeaderGradient}" Padding="20">
+                                    <Border.Shadow><Shadow Brush="#0B2154" Offset="0,10" Radius="22" Opacity="0.25" /></Border.Shadow>
+                                    <VerticalStackLayout Spacing="14">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Image Source="ic_shield_w.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                                                <Label Text="{l:Tr war_card}" TextColor="#CCFFFFFF" FontFamily="BarlowSemiBold" FontSize="13" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                            <Border Grid.Column="1" Style="{StaticResource Pill}" Padding="10,4" BackgroundColor="{Binding StateBg}">
+                                                <Label Text="{Binding StateText}" TextColor="{Binding StateColor}" FontFamily="BarlowBold" FontSize="11.5" />
+                                            </Border>
+                                        </Grid>
+                                        <Label Text="{Binding Vehicle}" TextColor="White" FontFamily="BarlowBold" FontSize="20" />
+                                        <Label Text="{Binding CodeSpaced}" TextColor="White" FontFamily="BarlowSemiBold" FontSize="17" CharacterSpacing="3" />
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Text="{Binding Customer}" TextColor="#CCFFFFFF" FontSize="13" LineBreakMode="TailTruncation" />
+                                            <Label Grid.Column="1" Text="{Binding Expires}" TextColor="#CCFFFFFF" FontSize="13" />
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WarrantiesViewModel}}, Path=OpenCommand, x:DataType=vm:WarrantiesViewModel}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Button Text="{l:Tr war_add}" Style="{StaticResource LightButton}" Command="{Binding AddByCodeCommand}" IsVisible="{Binding IsLoggedIn}" />
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

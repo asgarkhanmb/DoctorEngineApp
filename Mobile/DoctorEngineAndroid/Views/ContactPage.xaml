@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Əlaqə: xəritə, "Yol göstər" (Google Maps / Waze), bir toxunuşla zəng / WhatsApp, mesaj forması -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineAndroid.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineAndroid.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineAndroid.Views"
+             xmlns:c="clr-namespace:DoctorEngine.Contracts"
+             x:Class="DoctorEngineAndroid.Views.ContactPage"
+             x:DataType="vm:ContactViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{l:Tr contact_title}">
+
+    <ContentPage.Resources>
+        <Style x:Key="BigAction" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="Padding" Value="10,14" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{l:Tr contact_title}" Subtitle="{l:Tr contact_subtitle}" Icon="ic_pin_w.png" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16" Padding="16,16,16,32">
+                <Border Style="{StaticResource ErrorBox}" IsVisible="{Binding HasError}">
+                    <Label Text="{Binding ErrorMessage}" TextColor="#7F1D1D" FontSize="13" />
+                </Border>
+
+                <!-- ===== Xəritə ===== -->
+                <Border ClassId="reveal" Style="{StaticResource SoftCard}" Padding="0">
+                    <VerticalStackLayout>
+                        <Grid HeightRequest="220" IsVisible="{Binding HasMap}">
+                            <WebView Source="{Binding MapUrl}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="16">
+                            <Border WidthRequest="42" HeightRequest="42" StrokeShape="RoundRectangle 13" StrokeThickness="0" Background="{StaticResource PrimaryGradient}" Padding="11">
+                                <Image Source="ic_pin_w.png" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label Text="{Binding Address}" Style="{StaticResource RowTitle}" LineBreakMode="WordWrap" />
+                                <Label Text="{Binding Hours}" Style="{StaticResource Muted}" FontSize="12" IsVisible="{Binding Hours, Converter={StaticResource HasValue}}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ===== Bir toxunuşla ===== -->
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <Border Style="{StaticResource BigAction}" Background="{StaticResource PrimaryGradient}" v:Motion.Press="True">
+                        <VerticalStackLayout Spacing="6">
+                            <Image Source="ic_nav_w.png" WidthRequest="24" HeightRequest="24" />
+                            <Label Text="{l:Tr map_directions_short}" TextColor="White" FontFamily="BarlowBold" FontSize="13" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding NavigateCommand}" /></Border.GestureRecognizers>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource BigAction}" Background="{StaticResource NavyTile}" v:Motion.Press="True">
+                        <VerticalStackLayout Spacing="6">
+                            <Image Source="ic_phone_w.png" WidthRequest="24" HeightRequest="24" />
+                            <Label Text="{l:Tr home_call}" TextColor="White" FontFamily="BarlowBold" FontSize="13" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding CallCommand}" /></Border.GestureRecognizers>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource BigAction}" Background="{StaticResource GreenTile}" v:Motion.Press="True">
+                        <VerticalStackLayout Spacing="6">
+                            <Image Source="ic_whatsapp_w.png" WidthRequest="24" HeightRequest="24" />
+                            <Label Text="WhatsApp" TextColor="White" FontFamily="BarlowBold" FontSize="13" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding WhatsAppCommand}" /></Border.GestureRecognizers>
+                    </Border>
+                </Grid>
+
+                <!-- ===== Əlavə nömrələr ===== -->
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Phones}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="c:ContactPhoneDto">
+                            <Border Style="{StaticResource SoftCard}" Padding="14" v:Motion.Press="True">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                    <Border WidthRequest="38" HeightRequest="38" StrokeShape="RoundRectangle 12" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light=#F1F4FA, Dark=#202A44}" Padding="10">
+                                        <Image Source="ic_phone_r.png" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                        <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                                        <Label Text="{Binding PhoneNumber}" Style="{StaticResource Muted}" FontSize="13" />
+                                    </VerticalStackLayout>
+                                    <Image Grid.Column="2" Source="ic_arrow_g.png" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                </Grid>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContactViewModel}}, Path=CallNumberCommand, x:DataType=vm:ContactViewModel}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Border Style="{StaticResource SoftCard}" Padding="14" v:Motion.Press="True" IsVisible="{Binding Email, Converter={StaticResource HasValue}}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border WidthRequest="38" HeightRequest="38" StrokeShape="RoundRectangle 12" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light=#F1F4FA, Dark=#202A44}" Padding="10">
+                            <Image Source="ic_mail_r.png" />
+                        </Border>
+                        <Label Grid.Column="1" Text="{Binding Email}" Style="{StaticResource RowTitle}" VerticalOptions="Center" />
+                    </Grid>
+                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding SendEmailCommand}" /></Border.GestureRecognizers>
+                </Border>
+
+                <!-- ===== Mesaj forması ===== -->
+                <Border ClassId="reveal" Style="{StaticResource SoftCard}" Padding="18">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{l:Tr contact_form}" Style="{StaticResource CardTitle}" />
+                        <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding FullName}" Placeholder="{l:Tr field_fullname}" MaxLength="100" /></Border>
+                        <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding FormEmail}" Placeholder="Email" Keyboard="Email" MaxLength="100" /></Border>
+                        <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding Subject}" Placeholder="{l:Tr contact_subject}" MaxLength="150" /></Border>
+                        <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,4"><Editor Text="{Binding Message}" Placeholder="{l:Tr contact_message}" HeightRequest="110" MaxLength="2000" /></Border>
+                        <Button Text="{l:Tr contact_send}" Command="{Binding SendCommand}" IsEnabled="{Binding IsNotBusy}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

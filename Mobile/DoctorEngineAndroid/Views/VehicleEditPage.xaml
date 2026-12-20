@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Maşın əlavə et / redaktə et -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineAndroid.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineAndroid.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineAndroid.Views"
+             x:Class="DoctorEngineAndroid.Views.VehicleEditPage"
+             x:DataType="vm:VehicleEditViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{Binding PageTitle}">
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{Binding PageTitle}" Subtitle="{l:Tr garage_edit_sub}" Icon="ic_car_w.png" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16" Padding="16,16,16,32">
+                <Border ClassId="reveal" Style="{StaticResource SoftCard}" Padding="18">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{l:Tr garage_car}" Style="{StaticResource CardTitle}" />
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{l:Tr garage_make}" Style="{StaticResource FieldLabel}" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding Make}" MaxLength="60" Placeholder="Toyota" /></Border>
+                                <Button Grid.Column="1" Text="{l:Tr garage_pick}" Style="{StaticResource LightButton}" Padding="14,0" Command="{Binding PickMakeCommand}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{l:Tr garage_model}" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding Model}" MaxLength="60" Placeholder="Camry" /></Border>
+                        </VerticalStackLayout>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{l:Tr garage_year}" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding Year}" Keyboard="Numeric" MaxLength="4" /></Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                <Label Text="{l:Tr garage_plate}" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding Plate}" MaxLength="20" Placeholder="10-AA-123" /></Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="VIN" Style="{StaticResource FieldLabel}" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0">
+                                    <Entry Text="{Binding Vin}" MaxLength="17" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" Placeholder="{l:Tr garage_vin_ph}" />
+                                </Border>
+                                <Border Grid.Column="1" WidthRequest="48" HeightRequest="48" StrokeShape="RoundRectangle 14" StrokeThickness="0" Background="{StaticResource NavyTile}" Padding="12" v:Motion.Press="True">
+                                    <Image Source="ic_qr_w.png" />
+                                    <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding ScanVinCommand}" /></Border.GestureRecognizers>
+                                </Border>
+                            </Grid>
+                            <Label Text="{l:Tr garage_vin_hint}" Style="{StaticResource Muted}" FontSize="12" Margin="2,0,0,0" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{l:Tr garage_mileage_km}" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding Mileage}" Keyboard="Numeric" MaxLength="8" Placeholder="120000" /></Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ===== Xatırlatma intervalları ===== -->
+                <Border ClassId="reveal" Style="{StaticResource SoftCard}" Padding="18">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{l:Tr garage_intervals}" Style="{StaticResource CardTitle}" />
+                        <Label Text="{l:Tr garage_intervals_hint}" Style="{StaticResource Muted}" FontSize="13" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{l:Tr garage_oil_km}" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding OilIntervalKm}" Keyboard="Numeric" MaxLength="6" /></Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                <Label Text="{l:Tr garage_oil_months}" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding OilIntervalMonths}" Keyboard="Numeric" MaxLength="2" /></Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{l:Tr garage_service_months}" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding ServiceIntervalMonths}" Keyboard="Numeric" MaxLength="2" /></Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="{l:Tr common_save}" Command="{Binding SaveCommand}" IsEnabled="{Binding IsNotBusy}" />
+                <Button Text="{l:Tr garage_delete}" Style="{StaticResource LinkButton}" Command="{Binding DeleteCommand}"
+                        IsVisible="{Binding IsNew, Converter={StaticResource InvertedBool}}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator Grid.Row="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+                           HorizontalOptions="Center" VerticalOptions="Start" Margin="0,8,0,0" />
+    </Grid>
+</ContentPage>

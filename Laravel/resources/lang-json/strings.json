@@ -1,0 +1,290 @@
+{
+    "lang.label": [
+        "Dil",
+        "Language",
+        "Язык",
+        "Dil"
+    ],
+    "topbar.weekdays": [
+        "B.e–Cümə",
+        "Mon–Fri",
+        "Пн–Пт",
+        "Pzt–Cum"
+    ],
+    "topbar.weekend": [
+        "Şənbə–Bazar",
+        "Sat–Sun",
+        "Сб–Вс",
+        "Cmt–Paz"
+    ],
+    "topbar.askAi": [
+        "AI ilə sual ver",
+        "Ask AI",
+        "Спросить ИИ",
+        "Yapay zekâya sor"
+    ],
+    "status.openSoon": [
+        "İndi açığıq · {0} dəq sonra bağlanırıq",
+        "Open now · closes in {0} min",
+        "Сейчас открыто · закроемся через {0} мин",
+        "Şu an açığız · {0} dk sonra kapanıyoruz"
+    ],
+    "status.openUntil": [
+        "İndi açığıq · {0}-dək",
+        "Open now · until {0}",
+        "Сейчас открыто · до {0}",
+        "Şu an açığız · kapanış {0}"
+    ],
+    "status.opensToday": [
+        "Bağlıyıq · bu gün {0}-da açılırıq",
+        "Closed · opens today at {0}",
+        "Закрыто · откроемся сегодня в {0}",
+        "Kapalıyız · açılış bugün {0}"
+    ],
+    "status.opensTomorrow": [
+        "Bağlıyıq · sabah {0}-da açılırıq",
+        "Closed · opens tomorrow at {0}",
+        "Закрыто · откроемся завтра в {0}",
+        "Kapalıyız · açılış yarın {0}"
+    ],
+    "status.opensNext": [
+        "Bağlıyıq · yaxın gün {0}-da açılırıq",
+        "Closed · opens next working day at {0}",
+        "Закрыто · откроемся в ближайший рабочий день в {0}",
+        "Kapalıyız · açılış ilk iş günü {0}"
+    ],
+    "status.closed": [
+        "Bağlıyıq",
+        "Closed",
+        "Закрыто",
+        "Kapalıyız"
+    ],
+    "nav.main": [
+        "Əsas menyu",
+        "Main menu",
+        "Главное меню",
+        "Ana menü"
+    ],
+    "nav.toggle": [
+        "Menyunu aç",
+        "Open menu",
+        "Открыть меню",
+        "Menüyü aç"
+    ],
+    "nav.close": [
+        "Menyunu bağla",
+        "Close menu",
+        "Закрыть меню",
+        "Menüyü kapat"
+    ],
+    "nav.servicesCount": [
+        "{0} xidmət",
+        "{0} services",
+        "Услуг: {0}",
+        "{0} hizmet"
+    ],
+    "nav.home": [
+        "Ana Səhifə",
+        "Home",
+        "Главная",
+        "Ana Sayfa"
+    ],
+    "nav.about": [
+        "Haqqımızda",
+        "About us",
+        "О нас",
+        "Hakkımızda"
+    ],
+    "nav.services": [
+        "Xidmətlər",
+        "Services",
+        "Услуги",
+        "Hizmetler"
+    ],
+    "nav.reservation": [
+        "Rezervasiya",
+        "Booking",
+        "Запись",
+        "Rezervasyon"
+    ],
+    "nav.contact": [
+        "Əlaqə",
+        "Contact",
+        "Контакты",
+        "İletişim"
+    ],
+    "nav.ai": [
+        "AI Köməkçi",
+        "AI Assistant",
+        "ИИ-помощник",
+        "AI Asistan"
+    ],
+    "user.admin": [
+        "Administrator",
+        "Administrator",
+        "Администратор",
+        "Yönetici"
+    ],
+    "user.user": [
+        "İstifadəçi",
+        "User",
+        "Пользователь",
+        "Kullanıcı"
+    ],
+    "user.profile": [
+        "Profilim",
+        "My profile",
+        "Мой профиль",
+        "Profilim"
+    ],
+    "user.chat": [
+        "Canlı çat",
+        "Live chat",
+        "Онлайн-чат",
+        "Canlı sohbet"
+    ],
+    "user.book": [
+        "Rezervasiya et",
+        "Book now",
+        "Записаться",
+        "Rezervasyon yap"
+    ],
+    "user.adminPanel": [
+        "Admin Panel",
+        "Admin panel",
+        "Админ-панель",
+        "Yönetim Paneli"
+    ],
+    "user.logout": [
+        "Çıxış",
+        "Log out",
+        "Выйти",
+        "Çıkış"
+    ],
+    "user.login": [
+        "Daxil ol",
+        "Sign in",
+        "Войти",
+        "Giriş yap"
+    ],
+    "wa.aria": [
+        "WhatsApp ilə yazın",
+        "Message us on WhatsApp",
+        "Напишите нам в WhatsApp",
+        "WhatsApp'tan yazın"
+    ],
+    "footer.about": [
+        "Yeni model dizel və benzin mühərriklərinin peşəkar diaqnostikası və təmiri. Müasir avadanlıq, təcrübəli ustalar, etibarlı nəticə.",
+        "Professional diagnostics and repair of modern diesel and petrol engines. Modern equipment, experienced technicians, reliable results.",
+        "Профессиональная диагностика и ремонт современных дизельных и бензиновых двигателей. Современное оборудование, опытные мастера, надёжный результат.",
+        "Yeni model dizel ve benzinli motorların profesyonel arıza tespiti ve onarımı. Modern ekipman, deneyimli ustalar, güvenilir sonuç."
+    ],
+    "footer.hours": [
+        "İş Saatları",
+        "Working Hours",
+        "Часы работы",
+        "Çalışma Saatleri"
+    ],
+    "footer.allServices": [
+        "Bütün xidmətlər",
+        "All services",
+        "Все услуги",
+        "Tüm hizmetler"
+    ],
+    "footer.noServices": [
+        "Xidmətlər tezliklə əlavə olunacaq.",
+        "Services will be added soon.",
+        "Услуги скоро появятся.",
+        "Hizmetler yakında eklenecek."
+    ],
+    "footer.rights": [
+        "Bütün hüquqlar qorunur.",
+        "All rights reserved.",
+        "Все права защищены.",
+        "Tüm hakları saklıdır."
+    ],
+    "layout.metaDesc": [
+        "{0} — yeni model dizel və benzin mühərriklərinin diaqnostikası və təmiri. Onlayn rezervasiya və usta ilə canlı çat.",
+        "{0} — diagnostics and repair of modern diesel and petrol engines. Online booking and live chat with a technician.",
+        "{0} — диагностика и ремонт современных дизельных и бензиновых двигателей. Онлайн-запись и чат с мастером.",
+        "{0} — yeni model dizel ve benzinli motorların arıza tespiti ve onarımı. Online rezervasyon ve ustayla canlı sohbet."
+    ],
+    "layout.toTop": [
+        "Yuxarı qayıt",
+        "Back to top",
+        "Наверх",
+        "Yukarı çık"
+    ],
+    "layout.chatTitle": [
+        "Usta ilə canlı çat",
+        "Live chat with a technician",
+        "Чат с мастером",
+        "Ustayla canlı sohbet"
+    ],
+    "layout.chatOpen": [
+        "Canlı çatı aç",
+        "Open live chat",
+        "Открыть чат",
+        "Canlı sohbeti aç"
+    ],
+    "seo.home.title": [
+        "{0} — Bakıda dizel və benzin mühərriklərinin təmiri",
+        "{0} — Diesel and petrol engine repair in Baku",
+        "{0} — ремонт дизельных и бензиновых двигателей в Баку",
+        "{0} — Bakü'de dizel ve benzinli motor onarımı"
+    ],
+    "seo.home.desc": [
+        "{0} (Doctor Engine) — Bakıda mühərrik təmiri servisi: yeni model dizel və benzin mühərriklərinin diaqnostikası və təmiri, yağ dəyişmə. Onlayn rezervasiya, usta ilə canlı çat və təmiri izləmə.",
+        "{0} (Doctor Engine) — engine repair service in Baku: diagnostics and repair of modern diesel and petrol engines, oil change. Online booking, live chat with a technician and repair tracking.",
+        "{0} (Doctor Engine) — автосервис в Баку: диагностика и ремонт современных дизельных и бензиновых двигателей, замена масла. Онлайн-запись, чат с мастером и отслеживание ремонта.",
+        "{0} (Doctor Engine) — Bakü'de motor onarım servisi: yeni model dizel ve benzinli motorların arıza tespiti ve onarımı, yağ değişimi. Online rezervasyon, ustayla canlı sohbet ve onarım takibi."
+    ],
+    "seo.about.title": [
+        "Haqqımızda — {0} mühərrik təmiri servisi",
+        "About us — {0} engine repair service",
+        "О нас — автосервис {0}",
+        "Hakkımızda — {0} motor onarım servisi"
+    ],
+    "seo.about.desc": [
+        "{0} — Bakıda, Nərimanov rayonunda dizel və benzin mühərriklərinin təmiri üzrə ixtisaslaşmış servis. Ustalarımız və iş prinsiplərimizlə tanış olun.",
+        "{0} is a service in Baku's Narimanov district specialising in diesel and petrol engine repair. Meet our technicians and see how we work.",
+        "{0} — сервис в Наримановском районе Баку, специализирующийся на ремонте дизельных и бензиновых двигателей. Наши мастера и принципы работы.",
+        "{0}, Bakü'nün Nerimanov bölgesinde dizel ve benzinli motor onarımında uzmanlaşmış bir servistir. Ustalarımız ve çalışma prensiplerimiz."
+    ],
+    "seo.service.title": [
+        "Xidmətlər — mühərrik təmiri, yağ dəyişmə | {0}",
+        "Services — engine repair, oil change | {0}",
+        "Услуги — ремонт двигателя, замена масла | {0}",
+        "Hizmetler — motor onarımı, yağ değişimi | {0}"
+    ],
+    "seo.service.desc": [
+        "Mühərrik təmiri xidmətlərimiz: yağ dəyişmə, sepbaşmaq dəyişdirilməsi, dizel və benzin mühərriklərinin diaqnostikası. Hər xidmətin videosuna baxın və onlayn rezervasiya edin.",
+        "Our engine services: oil change, clutch replacement, diesel and petrol engine diagnostics. Watch a video of each service and book online.",
+        "Наши услуги: замена масла, замена сцепления, диагностика дизельных и бензиновых двигателей. Смотрите видео каждой услуги и записывайтесь онлайн.",
+        "Motor hizmetlerimiz: yağ değişimi, debriyaj değişimi, dizel ve benzinli motor arıza tespiti. Her hizmetin videosunu izleyin ve online rezervasyon yapın."
+    ],
+    "seo.contact.title": [
+        "Əlaqə — ünvan, telefon, iş saatları | {0}",
+        "Contact — address, phone, opening hours | {0}",
+        "Контакты — адрес, телефон, часы работы | {0}",
+        "İletişim — adres, telefon, çalışma saatleri | {0}"
+    ],
+    "seo.contact.desc": [
+        "{0} ilə əlaqə: Bakı, Nərimanov rayonu. Telefon, WhatsApp, iş saatları və xəritə. Usta ilə saytda canlı yazışın.",
+        "Contact {0}: Narimanov district, Baku. Phone, WhatsApp, opening hours and map. Chat live with a technician on the site.",
+        "Контакты {0}: Баку, Наримановский район. Телефон, WhatsApp, часы работы и карта. Пишите мастеру прямо на сайте.",
+        "{0} iletişim: Bakü, Nerimanov bölgesi. Telefon, WhatsApp, çalışma saatleri ve harita. Sitede ustayla canlı yazışın."
+    ],
+    "seo.reservation.title": [
+        "Onlayn rezervasiya — mühərrik təmiri | {0}",
+        "Online booking — engine repair | {0}",
+        "Онлайн-запись — ремонт двигателя | {0}",
+        "Online rezervasyon — motor onarımı | {0}"
+    ],
+    "seo.reservation.desc": [
+        "Mühərrik təmiri üçün onlayn rezervasiya: xidməti, günü və boş saatı seçin, təsdiq WhatsApp ilə gəlsin. Təmirin gedişini saytda izləyin.",
+        "Book engine repair online: choose the service, day and a free time slot, and get the confirmation on WhatsApp. Follow the repair on the site.",
+        "Онлайн-запись на ремонт двигателя: выберите услугу, день и свободное время — подтверждение придёт в WhatsApp. Следите за ремонтом на сайте.",
+        "Motor onarımı için online rezervasyon: hizmeti, günü ve boş saati seçin, onay WhatsApp ile gelsin. Onarımın gidişatını sitede takip edin."
+    ]
+}

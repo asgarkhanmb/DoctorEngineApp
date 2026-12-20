@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Servis qeydi: yağ dəyişmə, baxım, təmir, təkər, digər -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineIOS.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineIOS.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineIOS.Views"
+             x:Class="DoctorEngineIOS.Views.ServiceRecordPage"
+             x:DataType="vm:ServiceRecordViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{Binding PageTitle}">
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{Binding PageTitle}" Subtitle="{l:Tr record_sub}" Icon="ic_wrench_w.png" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16" Padding="16,16,16,32">
+                <Border ClassId="reveal" Style="{StaticResource SoftCard}" Padding="18">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="{l:Tr record_kind}" Style="{StaticResource FieldLabel}" />
+                        <FlexLayout Wrap="Wrap" BindableLayout.ItemsSource="{Binding Kinds}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FilterOption">
+                                    <Border Style="{StaticResource Pill}" Padding="14,8" Margin="0,0,8,8" StrokeThickness="1" v:Motion.Press="True"
+                                            Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource BorderDark}}"
+                                            BackgroundColor="{Binding IsSelected, Converter={StaticResource SelectedBg}}">
+                                        <Label Text="{Binding Label}" FontFamily="BarlowSemiBold" FontSize="13" TextColor="{Binding IsSelected, Converter={StaticResource SelectedText}}" />
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ServiceRecordViewModel}}, Path=SelectKindCommand, x:DataType=vm:ServiceRecordViewModel}" CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{l:Tr record_title}" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding Title}" MaxLength="120" /></Border>
+                        </VerticalStackLayout>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{l:Tr record_date}" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0">
+                                    <DatePicker Date="{Binding Date}" MaximumDate="{Binding MaxDate}" Format="dd.MM.yyyy" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                <Label Text="{l:Tr garage_mileage_km}" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding Mileage}" Keyboard="Numeric" MaxLength="8" /></Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{l:Tr record_cost}" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,0"><Entry Text="{Binding Cost}" Keyboard="Numeric" MaxLength="10" Placeholder="0" /></Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{l:Tr record_notes}" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,4">
+                                <Editor Text="{Binding Notes}" MaxLength="1000" HeightRequest="100" Placeholder="{l:Tr record_notes_ph}" />
+                            </Border>
+                        </VerticalStackLayout>
+                        <Label Text="{l:Tr record_oil_hint}" Style="{StaticResource Muted}" FontSize="12" />
+                    </VerticalStackLayout>
+                </Border>
+                <Button Text="{l:Tr common_save}" Command="{Binding SaveCommand}" IsEnabled="{Binding IsNotBusy}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

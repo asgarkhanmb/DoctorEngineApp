@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["REPLACE_TEAMID.az.doctorengine.app"],
+        "components": [
+          { "/": "/reel/*" },
+          { "/": "/track/*" },
+          { "/": "/warranty/*" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+    Cihaz / App Store quruluşu üçün (MAUI bu faylı avtomatik götürür). Provisioning profilində də bu imkanlar açıq olmalıdır:
+    Apple Developer → Identifiers → az.doctorengine.app → "Push Notifications" və "Associated Domains".
+    - aps-environment: development (Xcode ilə quraşdırılan) / production (App Store, TestFlight) — API-də MobilePush:Apns:Production uyğun olmalıdır.
+    - applinks: https://doctorengine.az/reel/..., /track/..., /warranty/... linkləri birbaşa tətbiqdə açılır
+      (saytda /.well-known/apple-app-site-association faylı TEAMID ilə doldurulmalıdır — Server/Front/.well-known).
+-->
+<plist version="1.0">
+<dict>
+	<key>aps-environment</key>
+	<string>development</string>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:doctorengine.az</string>
+		<string>applinks:www.doctorengine.az</string>
+	</array>
+</dict>
+</plist>
