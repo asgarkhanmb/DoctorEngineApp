@@ -4,22 +4,7 @@
 (function () {
     "use strict";
 
-    // ---------- Header: sürüşdürəndə kölgə və kiçilmə ----------
-    const navbar = document.querySelector(".s-header .navbar");
-    if (navbar) {
-        let ticking = false;
-        const update = () => {
-            navbar.classList.toggle("is-scrolled", window.scrollY > 24);
-            ticking = false;
-        };
-        window.addEventListener("scroll", () => {
-            if (!ticking) {
-                requestAnimationFrame(update);
-                ticking = true;
-            }
-        }, { passive: true });
-        update();
-    }
+    // Header-in sürüşdürmə vəziyyəti və mobil menyusu: js/header.js
 
     // ---------- Üzən düymələr (WhatsApp + Yuxarı qayıt) footer-in alt sətrini örtməsin ----------
     // "Developed by" sətri ekranda görünəndə düymələr onun hündürlüyü qədər yuxarı qalxır.
@@ -63,7 +48,7 @@
         toTop.addEventListener("click", () => {
             window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
             // Klaviatura istifadəçisi üçün fokus səhifənin əvvəlinə
-            const brand = document.querySelector(".navbar-brand");
+            const brand = document.querySelector(".s-header .de-brand");
             if (brand) brand.focus({ preventScroll: true });
         });
 
@@ -75,18 +60,6 @@
     if (hero && window.bootstrap && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         bootstrap.Carousel.getOrCreateInstance(hero, { interval: false, ride: false }).pause();
         hero.classList.add("is-paused");
-    }
-
-    // ---------- Mobil menyu: keçid seçiləndə bağlansın ----------
-    const collapseEl = document.getElementById("navbarCollapse");
-    if (collapseEl && window.bootstrap) {
-        collapseEl.querySelectorAll("a.nav-link:not(.dropdown-toggle), .dropdown-item").forEach((link) => {
-            link.addEventListener("click", () => {
-                if (window.matchMedia("(max-width: 991.98px)").matches && collapseEl.classList.contains("show")) {
-                    bootstrap.Collapse.getOrCreateInstance(collapseEl).hide();
-                }
-            });
-        });
     }
 
     // ---------- Formalar: göndərilərkən düymə "yüklənir" vəziyyətinə keçsin ----------

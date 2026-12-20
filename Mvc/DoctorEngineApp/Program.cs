@@ -163,6 +163,8 @@ builder.Services.AddControllersWithViews(opt =>
 })
     .AddDataAnnotationsLocalization();   // [Required(ErrorMessage=...)] → LStringLocalizer → L.T
 
+builder.Services.AddScoped<DoctorEngineApp.Web.RepairTracking>();   // təmirin canlı izlənməsi (mərhələlər, şəkillər)
+
 var app = builder.Build();
 
 DoctorEngineApp.Localization.L.Store = app.Services.GetRequiredService<DoctorEngineApp.Localization.TranslationStore>();

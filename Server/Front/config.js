@@ -6,7 +6,7 @@
 window.DE_CONFIG = {
     // API ünvanı. Lokal: http://localhost:5020 (Server/Api/DoctorEngine.Api)
     apiUrl: (location.hostname === "localhost" || location.hostname === "127.0.0.1")
-        ? "http://localhost:5020"
+        ? location.protocol + "//" + location.hostname + ":5020"   // localhost / 127.0.0.1 — səhifə ilə eyni host
         : "https://api.doctorengine.az",
 
     // Video / səsli zənglər üçün STUN/TURN serverləri (mobil internetdə TURN tövsiyə olunur)

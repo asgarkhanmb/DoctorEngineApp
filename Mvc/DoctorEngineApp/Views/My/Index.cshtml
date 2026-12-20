@@ -1,0 +1,87 @@
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Kabinet";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var me = signedIn
+        ? System.Text.Json.JsonSerializer.Serialize(new
+          {
+              userName = User.Identity!.Name,
+              fullName = User.FindFirstValue("FullName"),
+              isAdmin = User.IsInRole("Admin")
+          })
+        : "null";
+}
+
+@section css {
+    <link rel="stylesheet" href="~/css/de-features.css" asp-append-version="true" />
+}
+
+@* CSRF: /api/v1/... POST / PUT / DELETE sorğuları bu tokenlə (header "RequestVerificationToken") *@
+<form id="def-csrf" hidden>@Html.AntiForgeryToken()</form>
+
+<section class="def-page">
+    <div class="container" data-def-root></div>
+</section>
+
+@section Scripts {
+    <script src="~/js/features/de-features.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const token = () => (document.querySelector("#def-csrf input[name=__RequestVerificationToken]") || {}).value || "";
+            async function send(method, path, body, isForm) {
+                const headers = { "Accept": "application/json", "Accept-Language": window.DE_LANG || "az", "RequestVerificationToken": token() };
+                if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
+                let res;
+                try {
+                    res = await fetch(path, { method, headers, credentials: "same-origin",
+                        body: body === undefined ? undefined : (isForm ? body : JSON.stringify(body)) });
+                } catch (e) { throw new Error(deT("Serverə qoşulmaq mümkün olmadı.")); }
+                if (res.status === 204) return null;
+                let data = null;
+                try { data = await res.json(); } catch (e) { /* boş cavab */ }
+                if (!res.ok) {
+                    const err = new Error((data && (data.error || data.message)) || (res.status === 401 ? deT("Hesabınıza daxil olun.") : deT("Xəta baş verdi. Yenidən cəhd edin.")));
+                    err.status = res.status;
+                    throw err;
+                }
+                return data;
+            }
+            const home = @Html.Raw(ViewData["Home"]);
+            DEF.init({
+                api: {
+                    get: (p) => send("GET", p),
+                    post: (p, b) => send("POST", p, b === undefined ? {} : b),
+                    put: (p, b) => send("PUT", p, b),
+                    del: (p) => send("DELETE", p),
+                    form: (p, fd) => send("POST", p, fd, true),
+                    async file(p) {
+                        const res = await fetch(p, { credentials: "same-origin" });
+                        if (!res.ok) throw new Error(deT("Xəta baş verdi. Yenidən cəhd edin."));
+                        const cd = res.headers.get("Content-Disposition") || "", m = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+                        return { blob: await res.blob(), name: m ? decodeURIComponent(m[1]) : "fayl" };
+                    },
+                    upload: (p, fd, progress) => new Promise((resolve, reject) => {
+                        const xhr = new XMLHttpRequest();
+                        xhr.open("POST", p);
+                        xhr.setRequestHeader("RequestVerificationToken", token());
+                        xhr.upload.onprogress = (e) => { if (e.lengthComputable && progress) progress(e.loaded / e.total); };
+                        xhr.onload = () => {
+                            let b = null; try { b = JSON.parse(xhr.responseText); } catch (e) { }
+                            xhr.status >= 200 && xhr.status < 300 ? resolve(b) : reject(new Error((b && b.error) || deT("Xəta baş verdi. Yenidən cəhd edin.")));
+                        };
+                        xhr.onerror = () => reject(new Error(deT("Serverə qoşulmaq mümkün olmadı.")));
+                        xhr.send(fd);
+                    })
+                },
+                abs: (u) => u,
+                t: (s) => deT(s),
+                user: () => (@Html.Raw(me)),
+                isAdmin: () => @(signedIn && User.IsInRole("Admin") ? "true" : "false"),
+                loginUrl: "/Account/Login?returnUrl=",
+                bookUrl: "/Reservation",
+                siteUrl: location.origin,
+                home: async () => home
+            }).start(document.querySelector("[data-def-root]"));
+        })();
+    </script>
+}

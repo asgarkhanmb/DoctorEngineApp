@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- "Mənim avtomobilim" — qaraj: maşınlar, növbəti yağ dəyişmə / baxım vaxtı -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineAndroid.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineAndroid.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineAndroid.Views"
+             x:Class="DoctorEngineAndroid.Views.GaragePage"
+             x:DataType="vm:GarageViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{l:Tr garage_title}">
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{l:Tr garage_title}" Subtitle="{l:Tr garage_subtitle}" Icon="ic_car_w.png"
+                      ActionText="{l:Tr garage_add_short}" ActionCommand="{Binding AddCommand}" ActionVisible="{Binding IsLoggedIn}" />
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Spacing="14" Padding="16,16,16,32">
+                    <Border Style="{StaticResource ErrorBox}" IsVisible="{Binding HasError}">
+                        <Label Text="{Binding ErrorMessage}" TextColor="#7F1D1D" FontSize="13" />
+                    </Border>
+
+                    <!-- Giriş tələb olunur -->
+                    <Border Style="{StaticResource SoftCard}" Padding="22" IsVisible="{Binding IsLoggedIn, Converter={StaticResource InvertedBool}}">
+                        <VerticalStackLayout Spacing="12">
+                            <Border Style="{StaticResource TileIcon}" Background="{StaticResource PrimaryGradient}"><Image Source="ic_car_w.png" /></Border>
+                            <Label Text="{l:Tr garage_login}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                            <Button Text="{l:Tr profile_login}" Command="{Binding LoginCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Boş qaraj -->
+                    <Border Style="{StaticResource SoftCard}" Padding="22" IsVisible="{Binding IsEmpty}">
+                        <VerticalStackLayout Spacing="12">
+                            <Border Style="{StaticResource TileIcon}" Background="{StaticResource PrimaryGradient}"><Image Source="ic_car_w.png" /></Border>
+                            <Label Text="{l:Tr garage_empty_title}" Style="{StaticResource CardTitle}" HorizontalTextAlignment="Center" />
+                            <Label Text="{l:Tr garage_empty}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                            <Button Text="{l:Tr garage_add}" Command="{Binding AddCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <VerticalStackLayout Spacing="14" BindableLayout.ItemsSource="{Binding Items}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:VehicleCard">
+                                <Border v:Motion.Appear="True" v:Motion.Press="True" Style="{StaticResource SoftCard}" Padding="0">
+                                    <VerticalStackLayout>
+                                        <!-- Başlıq zolağı -->
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="16,16,16,12">
+                                            <Border WidthRequest="52" HeightRequest="52" StrokeShape="RoundRectangle 16" StrokeThickness="0"
+                                                    Background="{StaticResource HeaderGradient}" Padding="13">
+                                                <Image Source="ic_car_w.png" />
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                                <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" LineBreakMode="TailTruncation" />
+                                                <Label Text="{Binding Subtitle}" Style="{StaticResource Muted}" FontSize="13" />
+                                            </VerticalStackLayout>
+                                            <Image Grid.Column="2" Source="ic_arrow_g.png" WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                                        </Grid>
+
+                                        <!-- Xəbərdarlıq: yağ / baxım vaxtı -->
+                                        <Border IsVisible="{Binding HasAlert}" Margin="16,0,16,12" StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                                                BackgroundColor="{Binding AlertBg}" Padding="12,8">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="⚠" TextColor="{Binding AlertColor}" FontSize="14" VerticalOptions="Center" />
+                                                <Label Text="{Binding AlertText}" TextColor="{Binding AlertColor}" FontFamily="BarlowBold" FontSize="13" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </Border>
+
+                                        <!-- Göstəricilər -->
+                                        <Grid ColumnDefinitions="*,*,*" Padding="16,0,16,16" ColumnSpacing="8">
+                                            <VerticalStackLayout Spacing="2">
+                                                <Label Text="{l:Tr garage_mileage}" Style="{StaticResource Muted}" FontSize="11" />
+                                                <Label Text="{Binding MileageText}" FontFamily="BarlowBold" FontSize="14"
+                                                       TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{l:Tr garage_next_oil}" Style="{StaticResource Muted}" FontSize="11" />
+                                                <Label Text="{Binding NextOilText}" FontFamily="BarlowBold" FontSize="13" MaxLines="2"
+                                                       TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="2" Spacing="2">
+                                                <Label Text="{l:Tr garage_next_service}" Style="{StaticResource Muted}" FontSize="11" />
+                                                <Label Text="{Binding NextServiceText}" FontFamily="BarlowBold" FontSize="13"
+                                                       TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                        <ProgressBar IsVisible="{Binding HasOilProgress}" Progress="{Binding OilProgress}" ProgressColor="{StaticResource Primary}"
+                                                     Margin="16,0,16,16" />
+                                    </VerticalStackLayout>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GarageViewModel}}, Path=OpenCommand, x:DataType=vm:GarageViewModel}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

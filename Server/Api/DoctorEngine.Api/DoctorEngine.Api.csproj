@@ -19,6 +19,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="QRCoder" Version="1.6.0" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="6.6.2" />
     <!-- Zəmanət PDF-i (saytdakı Admin/Warranty/Print ilə eyni: wkhtmltopdf → wwwroot/Rotativa) -->
     <PackageReference Include="Rotativa.AspNetCore" Version="1.4.0" />

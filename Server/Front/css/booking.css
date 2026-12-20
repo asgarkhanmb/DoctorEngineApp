@@ -2,7 +2,7 @@
    Canlı rezervasiya bloku (_BookingForm) + izləmə səhifəsi
    ===================================================== */
 
-.bk, .bk-status-page {
+.bk, .bk-status-page, .de-track, .de-war, .de-reel {
     --bk-primary: #D81324;
     --bk-primary-dark: #b00f1d;
     --bk-primary-soft: rgba(216, 19, 36, .08);

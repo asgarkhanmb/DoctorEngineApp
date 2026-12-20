@@ -135,6 +135,7 @@ builder.Services.AddControllersWithViews()   // view-lar yalnız zəmanət PDF-i
         return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new ApiError(first, 400, errors));
     });
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<DoctorEngine.Api.Infrastructure.RepairTracking>();   // təmirin canlı izlənməsi (mərhələlər, şəkillər)
 
 // ---------- LOKAL JS FRONT (yalnız Development) ----------
 // API işə düşəndə Server/Front da http://localhost:5021-də açılır (ayrıca server lazım deyil).

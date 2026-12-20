@@ -70,6 +70,7 @@ namespace DoctorEngineApp
             services.Configure<EmailSettings>(config.GetSection("EmailSettings"));
             services.Configure<JwtOptions>(config.GetSection(JwtOptions.Section));
             services.Configure<PushOptions>(config.GetSection(PushOptions.Section));
+            services.Configure<MobilePushOptions>(config.GetSection(MobilePushOptions.Section));   // FCM (Android) + APNs (iOS)
             services.Configure<AiOptions>(config.GetSection(AiOptions.Section));   // API açarı: dotnet user-secrets set "Ai:ApiKey" "<açar>"
 
             // ---------- SERVİSLƏR ----------
@@ -92,6 +93,10 @@ namespace DoctorEngineApp
             services.AddScoped<IChatNotifier, ChatNotifier>();                // çat hadisələri (SignalR)
             services.AddScoped<ISiteSettingService, SiteSettingService>();   // sayt adı və loqo
             services.AddScoped<PushService>();                               // Web Push: yeni mesaj bildirişi
+            services.AddSingleton<MobilePushService>();                       // mobil push: Firebase (Android), APNs (iOS)
+            services.AddScoped<AppNotifier>();                               // tətbiq bildirişləri + push
+            services.AddHttpClient("push", client => client.Timeout = TimeSpan.FromSeconds(20));
+            services.AddHostedService<ReminderWorker>();                     // rezervasiya / maşın / zəmanət xatırlatmaları
             services.AddScoped<TokenService>();                              // tətbiqlər üçün JWT
 
             // AI köməkçi (OpenAI-uyğun API; standart: Google Gemini)
@@ -113,14 +118,28 @@ namespace DoctorEngineApp
             services.AddSingleton<Microsoft.Extensions.Localization.IStringLocalizerFactory, LStringLocalizerFactory>();
 
             // ---------- SIGNALR ----------
-            // Sayt və API ayrı proseslərdir: birində göndərilən canlı hadisə (yeni mesaj, rezervasiya)
-            // o birinə qoşulanlara çatsın deyə Redis "backplane" lazımdır. ConnectionStrings:Redis boşdursa —
-            // hər tətbiq yalnız öz qoşulanlarına göndərir (səhifəni yeniləyəndə məlumat yenə görünür).
+            // Sayt (MVC) və API ayrı proseslərdir: birində göndərilən canlı hadisə (təmir mərhələsi, yeni mesaj,
+            // rezervasiya) o birinə qoşulanlara da çatsın deyə "backplane" lazımdır:
+            //  • ConnectionStrings:Redis verilibsə — Redis (ən sürətli);
+            //  • yoxdursa — elə eyni SQL Server bazası (SignalRCore sxemi, cədvəllər avtomatik yaradılır).
+            //    Service Broker aktivdirsə dərhal, deyilsə qısa sorğu (polling) ilə çatdırılır.
+            //    Söndürmək: "SignalR:SqlBackplane": false.
             var signalR = services.AddSignalR();
             var redis = config.GetConnectionString("Redis");
             if (!string.IsNullOrWhiteSpace(redis))
                 signalR.AddStackExchangeRedis(redis, o => o.Configuration.ChannelPrefix =
                     StackExchange.Redis.RedisChannel.Literal("doctorengine"));
+            else if (config.GetValue("SignalR:SqlBackplane", true) && !string.IsNullOrWhiteSpace(config.GetConnectionString("Default")))
+                signalR.AddSqlServer(o =>
+                {
+                    o.ConnectionString = config.GetConnectionString("Default")!;
+                    o.SchemaName = "SignalRCore";
+                    o.AutoInstallSchema = true;
+                    o.AutoEnableServiceBroker = false;   // ALTER DATABASE (eksklüziv giriş) etməsin — DBA özü aça bilər
+                    o.Mode = IntelliTect.AspNetCore.SignalR.SqlServer.SqlServerMessageMode.Auto;
+                    // Hər hub öz cədvəlində; ad həm saytda, həm API-də eynidir (DoctorEngineApp.Hubs.*)
+                    o.TableSlugGenerator = hubType => hubType.Name;
+                });
 
             services.AddHttpContextAccessor();
             return services;

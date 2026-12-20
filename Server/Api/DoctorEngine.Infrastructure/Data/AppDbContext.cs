@@ -39,6 +39,15 @@ namespace DoctorEngineApp.Data
         public DbSet<ReelComment> ReelComments { get; set; } = null!;
         public DbSet<ReelCommentLike> ReelCommentLikes { get; set; } = null!;   // rəy bəyənmələri
         public DbSet<AppNotification> Notifications { get; set; } = null!;   // tətbiq daxili bildirişlər (bəyənmə, rəy, cavab)
+        public DbSet<ReelSave> ReelSaves { get; set; } = null!;              // yadda saxlanılan videolar
+        public DbSet<ReelTag> ReelTags { get; set; } = null!;                // video heşteqləri
+        public DbSet<Vehicle> Vehicles { get; set; } = null!;                // qaraj: istifadəçinin maşınları
+        public DbSet<VehicleServiceRecord> VehicleServiceRecords { get; set; } = null!;   // servis tarixçəsi
+        public DbSet<ReservationStage> ReservationStages { get; set; } = null!;           // təmir mərhələləri
+        public DbSet<ReservationStagePhoto> ReservationStagePhotos { get; set; } = null!;
+        public DbSet<Review> Reviews { get; set; } = null!;                  // rəy və reytinq
+        public DbSet<DeviceToken> DeviceTokens { get; set; } = null!;        // mobil push tokenləri (FCM / APNs)
+        public DbSet<ReminderLog> ReminderLogs { get; set; } = null!;        // göndərilmiş xatırlatmalar
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -47,6 +56,9 @@ namespace DoctorEngineApp.Data
             builder.Entity<ContentTranslation>()
                 .HasIndex(t => new { t.SourceHash, t.Lang })
                 .IsUnique();
+
+            builder.Entity<VehicleServiceRecord>().Property(r => r.Cost).HasPrecision(10, 2);
+            builder.Entity<ReservationStage>().HasMany(s => s.Photos).WithOne().HasForeignKey(p => p.StageId).OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

@@ -1,4 +1,39 @@
 /* Ana səhifə: slayder, xidmət lenti, üstünlüklər, haqqımızda, son 3 xidmət, rezervasiya, ustalar */
+
+// Müştəri rəyləri (admin təsdiqləyəndən sonra görünür — tətbiqdən yazılır)
+async function renderReviews() {
+    const box = document.querySelector("[data-de-reviews]");
+    if (!box) return;
+    const page = await DE.api.cached("/api/v1/reviews?take=6", 120);
+    if (!page || !page.count) return;
+    const esc = DE.esc, t = (s) => esc(DE.t(s));
+    const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+    box.innerHTML = `
+        <section class="de-reviews">
+            <div class="container">
+                <div class="de-reviews__head wow fadeInUp" data-wow-delay="0.1s">
+                    <div>
+                        <span class="sv-eyebrow">${t("Rəylər")}</span>
+                        <h2>${t("Müştərilərimiz nə deyir")}</h2>
+                    </div>
+                    <div class="de-reviews__score"><b>${page.average.toFixed(1)}</b><span class="de-reviews__stars">${stars(Math.round(page.average))}</span><small>${page.count} ${t("rəy")}</small></div>
+                </div>
+                <div class="de-reviews__grid">
+                    ${page.items.map((r) => `
+                        <article class="de-reviews__card wow fadeInUp" data-wow-delay="0.15s">
+                            <div class="de-reviews__top">
+                                <span class="de-reviews__avatar">${r.avatarUrl ? `<img src="${esc(DE.upload(r.avatarUrl))}" alt="">` : esc((r.name || "?")[0])}</span>
+                                <div><b>${esc(r.name)}</b><small>${esc(r.serviceName || "")}</small></div>
+                                <span class="de-reviews__stars">${stars(r.rating)}</span>
+                            </div>
+                            ${r.text ? `<p>${esc(r.text)}</p>` : ""}
+                            ${r.adminReply ? `<div class="de-reviews__reply"><b>DoctorEngine:</b> ${esc(r.adminReply)}</div>` : ""}
+                        </article>`).join("")}
+                </div>
+            </div>
+        </section>`;
+    DE.i18n.translate(box);
+}
 DE.page({
     title: "Ana Səhifə",
     nav: "Home",
@@ -26,6 +61,8 @@ DE.page({
                 </div>
             </section>
             ${ui.bookingForm(options, home.contact, 0)}
-            <div class="sv ab ab-home-team">${ui.team(home.technicians)}</div>`;
+            <div class="sv ab ab-home-team">${ui.team(home.technicians)}</div>
+            <div data-de-reviews></div>`;
+        renderReviews().catch((e) => console.warn(e));
     }
 });

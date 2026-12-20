@@ -209,6 +209,8 @@ namespace DoctorEngineApp.Localization
             // ---------- Menyu ----------
             ["nav.main"] = new[] { "Əsas menyu", "Main menu", "Главное меню", "Ana menü" },
             ["nav.toggle"] = new[] { "Menyunu aç", "Open menu", "Открыть меню", "Menüyü aç" },
+            ["nav.close"] = new[] { "Menyunu bağla", "Close menu", "Закрыть меню", "Menüyü kapat" },
+            ["nav.servicesCount"] = new[] { "{0} xidmət", "{0} services", "Услуг: {0}", "{0} hizmet" },
             ["nav.home"] = new[] { "Ana Səhifə", "Home", "Главная", "Ana Sayfa" },
             ["nav.about"] = new[] { "Haqqımızda", "About us", "О нас", "Hakkımızda" },
             ["nav.services"] = new[] { "Xidmətlər", "Services", "Услуги", "Hizmetler" },

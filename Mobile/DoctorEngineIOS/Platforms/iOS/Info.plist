@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>1</integer>
+		<integer>2</integer>
+	</array>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>__MAUI_DEFAULT_SCENE_CONFIGURATION__</string>
+					<key>UISceneDelegateClassName</key>
+					<string>SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Səs mesajı yazmaq üçün mikrofon lazımdır.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Şəkil və ya video çəkib ustaya göndərmək üçün kamera lazımdır.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Qalereyadan şəkil və ya video seçib göndərmək üçün.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Şəkil və videoları qalereyada saxlamaq üçün.</string>
+	<!-- Test quruluşu: eyni Wi-Fi-dakı kompüterin lokal API-sinə qoşulmaq (iOS 14+ icazə soruşur) -->
+	<!-- Barmaq izi / Face ID ilə giriş (Services/BiometricLock.cs) -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>DoctorEngine-ə şifrəsiz, Face ID ilə daxil olmaq üçün.</string>
+	<!-- Rezervasiyanı təqvimə əlavə etmək (Services/CalendarHelper.cs; iOS 17+ yalnız yazma icazəsi) -->
+	<key>NSCalendarsUsageDescription</key>
+	<string>Rezervasiyanı təqviminizə əlavə etmək və bir gün əvvəl xatırlatmaq üçün.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Rezervasiyanı təqviminizə əlavə etmək və bir gün əvvəl xatırlatmaq üçün.</string>
+	<!-- Paylaşılan linklər tətbiqdə açılsın: doctorengine://reel/5 (https linkləri üçün Entitlements.plist → Associated Domains) -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>az.doctorengine.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>doctorengine</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Xəritə tətbiqləri (Yol göstər): Google Maps / Waze quraşdırılıbmı -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>comgooglemaps</string>
+		<string>waze</string>
+		<string>whatsapp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Lokal şəbəkədəki DoctorEngine serverinə qoşulmaq üçün.</string>
+	<!-- Arxa planda yeni bildirişlərin yoxlanması (Platforms/iOS/NotificationsRefresh.cs) -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<!-- APNs push (dərhal bildirişlər) -->
+		<string>remote-notification</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>az.doctorengine.app.notifications</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>XSAppIconAssets</key>
+	<string>Assets.xcassets/appicon.appiconset</string>
+</dict>
+</plist>
+

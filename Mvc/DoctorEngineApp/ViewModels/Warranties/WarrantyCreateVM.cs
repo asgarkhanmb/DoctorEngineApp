@@ -18,6 +18,16 @@ namespace DoctorEngineApp.ViewModels.Warranties
         [Required(ErrorMessage = "Zəmanət şərtlərini daxil edin")]
         public string Terms { get; set; } = string.Empty;
 
+        // Rəqəmsal zəmanət kartı: müştərinin tətbiqdəki istifadəçi adı (və ya telefonu) — kart onun "Zəmanətlərim" bölməsinə düşür
+        [StringLength(256)]
+        public string? CustomerUserName { get; set; }
+
+        [StringLength(30)]
+        public string? CustomerPhone { get; set; }
+
+        [StringLength(17)]
+        public string? Vin { get; set; }
+
         [MinLength(1, ErrorMessage = "Ən azı bir detal əlavə edin")]
         public List<WarrantyItemVM> Items { get; set; } = new List<WarrantyItemVM>();
     }

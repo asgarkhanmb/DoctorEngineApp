@@ -29,6 +29,19 @@
                         <input asp-for="VehicleYear" type="number" min="1950" max="2100" class="form-control" />
                         <span asp-validation-for="VehicleYear"></span>
                     </div>
+                    <!-- Rəqəmsal zəmanət kartı: kart müştərinin "Zəmanətlərim" bölməsinə düşür (saytda və tətbiqdə) -->
+                    <div class="col-md-5">
+                        <label asp-for="CustomerUserName" class="form-label">Müştərinin istifadəçi adı / email</label>
+                        <input asp-for="CustomerUserName" class="form-control" placeholder="Boşdursa — telefonla axtarılır" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="CustomerPhone" class="form-label">Müştərinin telefonu</label>
+                        <input asp-for="CustomerPhone" class="form-control" placeholder="+994 XX XXX XX XX" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Vin" class="form-label">VIN</label>
+                        <input asp-for="Vin" class="form-control" maxlength="17" />
+                    </div>
                 </div>
             </div>
 

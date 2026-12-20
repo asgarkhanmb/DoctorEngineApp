@@ -515,6 +515,10 @@ namespace DoctorEngine.Api.Controllers.V1.AdminSections
             Text("CustomerFullName", "Müştərinin adı", required: true, max: 100),
             Text("VehicleModel", "Avtomobil modeli", required: true, max: 100),
             new("VehicleYear", "Buraxılış ili", "number", true),
+            Text("CustomerUserName", "Müştərinin istifadəçi adı / email (tətbiq)", max: 256,
+                hint: "Kart müştərinin tətbiqindəki \"Zəmanətlərim\" bölməsinə düşür. Boşdursa — telefonla axtarılır"),
+            Phone("CustomerPhone", "Müştərinin telefonu"),
+            Text("Vin", "VIN (şassi nömrəsi)", max: 17),
             Multi("Terms", "Zəmanət şərtləri", required: true),
             new("Items", "Detallar və zəmanət müddəti (ay)", "items", true, "Ən azı bir detal; müddət 1–120 ay"),
         };
@@ -531,6 +535,7 @@ namespace DoctorEngine.Api.Controllers.V1.AdminSections
                 return Form(null, Fields, new[]
                 {
                     ("CustomerFullName", (string?)""), ("VehicleModel", ""), ("VehicleYear", AzTime.Now.Year.ToString()), ("Terms", ""),
+                    ("CustomerUserName", ""), ("CustomerPhone", ""), ("Vin", ""),
                     ("Items", JsonSerializer.Serialize(new[] { new AdminWarrantyItemDto("", 6) }, JsonOptions))
                 });
 
@@ -541,6 +546,7 @@ namespace DoctorEngine.Api.Controllers.V1.AdminSections
             {
                 ("CustomerFullName", (string?)w.CustomerFullName), ("VehicleModel", w.VehicleModel),
                 ("VehicleYear", w.VehicleYear.ToString()), ("Terms", w.Terms),
+                ("CustomerUserName", w.UserName), ("CustomerPhone", w.CustomerPhone), ("Vin", w.Vin),
                 ("Items", JsonSerializer.Serialize(items, JsonOptions))
             }, readOnly: true);
         }

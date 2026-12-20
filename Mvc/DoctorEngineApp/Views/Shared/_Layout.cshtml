@@ -34,7 +34,9 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 
-    <link href="~/assets/img/favicon.ico" rel="icon">
+    <link href="~/favicon.ico" rel="icon" sizes="48x48">
+    <link href="~/img/icons/icon-192.png" rel="icon" type="image/png" sizes="192x192">
+    <link href="~/img/icons/icon-180.png" rel="apple-touch-icon">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,6 +68,7 @@
     <link rel="stylesheet" href="~/css/motion.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/chat.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/de-ui.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
 
     <!-- Flatpickr -->
     <link rel="stylesheet"
@@ -80,15 +83,6 @@
             overflow-x: hidden;
         }
 
-        .navbar-toggler {
-            position: relative;
-            z-index: 9999 !important;
-        }
-
-        .navbar-collapse {
-            position: relative;
-            z-index: 9989 !important;
-        }
     </style>
 
 </head>
@@ -174,6 +168,7 @@
     <!-- Template JS -->
     <script src="~/assets/js/main.js" asp-append-version="true"></script>
     <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/header.js" asp-append-version="true"></script>
     <script src="~/js/chat-launcher.js" asp-append-version="true"></script>
     <partial name="_Toasts" />
     <script src="~/js/de-ui.js" asp-append-version="true"></script>

@@ -2,6 +2,7 @@
 using DoctorEngineApp.Models;
 using DoctorEngineApp.Services.Interfaces;
 using DoctorEngineApp.ViewModels.Warranties;
+using DoctorEngineApp.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace DoctorEngineApp.Services.Implementations
@@ -34,6 +35,11 @@ namespace DoctorEngineApp.Services.Implementations
         {
             var warranty = new Warranty
             {
+                // Rəqəmsal kart: QR kod və sahib (tətbiqdə "Zəmanətlərim")
+                Code = WarrantyCards.NewCode(),
+                UserName = await WarrantyCards.ResolveOwnerAsync(_context, model.CustomerUserName, model.CustomerPhone),
+                CustomerPhone = string.IsNullOrWhiteSpace(model.CustomerPhone) ? null : model.CustomerPhone.Trim(),
+                Vin = string.IsNullOrWhiteSpace(model.Vin) ? null : model.Vin.Trim().ToUpperInvariant(),
                 CustomerFullName = model.CustomerFullName,
                 VehicleModel = model.VehicleModel,
                 VehicleYear = model.VehicleYear,

@@ -3,6 +3,7 @@ using DoctorEngineApp.Data;
 using DoctorEngineApp.Helpers;
 using DoctorEngineApp.Localization;
 using DoctorEngineApp.Models;
+using DoctorEngineApp.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -26,13 +27,17 @@ namespace DoctorEngine.Api.Controllers.V1
         private readonly AppDbContext _db;
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<ReelsController> _logger;
+        private readonly AppNotifier _notifier;
+        private readonly IConfiguration _config;
         private HashSet<int> _likedComments = [];   // Comments() doldurur — ToDto "Liked" üçün
 
-        public ReelsController(AppDbContext db, IWebHostEnvironment env, ILogger<ReelsController> logger)
+        public ReelsController(AppDbContext db, IWebHostEnvironment env, ILogger<ReelsController> logger, AppNotifier notifier, IConfiguration config)
         {
             _db = db;
             _env = env;
             _logger = logger;
+            _notifier = notifier;
+            _config = config;
         }
 
         private string? Me => User.Identity?.IsAuthenticated == true ? User.Identity.Name : null;
@@ -43,10 +48,13 @@ namespace DoctorEngine.Api.Controllers.V1
         /// <summary>Ən yenidən köhnəyə. Növbəti səhifə: ?before={son Id}.</summary>
         [HttpGet]
         [AllowAnonymous]
-        public async Task<ActionResult<ReelPageDto>> Feed([FromQuery] int? before, [FromQuery] int take = 10)
+        public async Task<ActionResult<ReelPageDto>> Feed([FromQuery] int? before, [FromQuery] int take = 10, [FromQuery] string? tag = null)
         {
             take = Math.Clamp(take, 1, 30);
             var q = _db.Reels.AsNoTracking().Where(r => !r.SoftDeleted);
+            // Heşteq üzrə: ?tag=mühərrik (və ya #mühərrik)
+            var t = NormalizeTag(tag);
+            if (t != null) q = q.Where(r => _db.ReelTags.Any(x => x.ReelId == r.Id && x.Tag == t));
             if (before is > 0) q = q.Where(r => r.Id < before);
             var rows = await q.OrderByDescending(r => r.Id).Take(take + 1).ToListAsync();
             var hasMore = rows.Count > take;
@@ -103,6 +111,7 @@ namespace DoctorEngine.Api.Controllers.V1
             };
             _db.Reels.Add(reel);
             await _db.SaveChangesAsync();
+            await SyncTagsAsync(reel);
             _logger.LogInformation("Reel {Id} paylaşıldı ({User}, {Bytes} bayt)", reel.Id, Me, file.Length);
             return Ok((await ToDtosAsync([reel]))[0]);
         }
@@ -115,6 +124,7 @@ namespace DoctorEngine.Api.Controllers.V1
             if (reel == null) return Error(404, L.T("Video tapılmadı."));
             reel.Caption = Clean(request.Caption, 2200);
             await _db.SaveChangesAsync();
+            await SyncTagsAsync(reel);
             return Ok((await ToDtosAsync([reel]))[0]);
         }
 
@@ -131,6 +141,8 @@ namespace DoctorEngine.Api.Controllers.V1
             await _db.ReelCommentLikes.Where(l => _db.ReelComments.Any(c => c.Id == l.CommentId && c.ReelId == id)).ExecuteDeleteAsync();
             await _db.ReelComments.Where(c => c.ReelId == id).ExecuteDeleteAsync();
             await _db.Notifications.Where(n => n.ReelId == id).ExecuteDeleteAsync();
+            await _db.ReelSaves.Where(s => s.ReelId == id).ExecuteDeleteAsync();
+            await _db.ReelTags.Where(s => s.ReelId == id).ExecuteDeleteAsync();
 
             try
             {
@@ -337,23 +349,96 @@ namespace DoctorEngine.Api.Controllers.V1
             return Ok(new ReelLikeResultDto(want, comment.LikeCount));
         }
 
+        // ================= YADDA SAXLA =================
+
+        /// <summary>Saxla / saxlamanı geri al (toggle; save=true|false — həmin vəziyyətə).</summary>
+        [HttpPost("{id:int}/save")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        public async Task<ActionResult<ReelSaveResultDto>> Save(int id, [FromQuery] bool? save)
+        {
+            if (!await _db.Reels.AnyAsync(r => r.Id == id && !r.SoftDeleted)) return Error(404, L.T("Video tapılmadı."));
+            var me = Me!;
+            var existing = await _db.ReelSaves.FirstOrDefaultAsync(s => s.ReelId == id && s.UserName == me);
+            var want = save ?? existing == null;
+            if (want && existing == null) _db.ReelSaves.Add(new ReelSave { ReelId = id, UserName = me, CreatedDate = AzTime.Now });
+            else if (!want && existing != null) _db.ReelSaves.Remove(existing);
+            try { await _db.SaveChangesAsync(); }
+            catch (DbUpdateException) { /* eyni anda iki toxunuş — unikal indeks */ }
+            return Ok(new ReelSaveResultDto(want));
+        }
+
+        /// <summary>Mənim saxladıqlarım — ən son saxlanılandan. Növbəti səhifə: ?before={son ReelSave Id deyil, son video Id-si}.</summary>
+        [HttpGet("saved")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        public async Task<ActionResult<ReelPageDto>> Saved([FromQuery] int? before, [FromQuery] int take = 30)
+        {
+            take = Math.Clamp(take, 1, 60);
+            var me = Me!;
+            var q = from s in _db.ReelSaves
+                    join r in _db.Reels on s.ReelId equals r.Id
+                    where s.UserName == me && !r.SoftDeleted
+                    select new { s.Id, Reel = r };
+            if (before is > 0)
+            {
+                var pivot = await _db.ReelSaves.Where(s => s.UserName == me && s.ReelId == before).Select(s => s.Id).FirstOrDefaultAsync();
+                if (pivot > 0) q = q.Where(x => x.Id < pivot);
+            }
+            var rows = await q.OrderByDescending(x => x.Id).Take(take + 1).AsNoTracking().ToListAsync();
+            var hasMore = rows.Count > take;
+            if (hasMore) rows.RemoveAt(rows.Count - 1);
+            return Ok(new ReelPageDto(await ToDtosAsync(rows.Select(x => x.Reel).ToList()), hasMore));
+        }
+
+        // ================= HEŞTEQLƏR =================
+
+        /// <summary>Populyar heşteqlər və ya axtarış: GET api/v1/reels/tags?q=müh</summary>
+        [HttpGet("tags")]
+        [AllowAnonymous]
+        public async Task<ActionResult<IReadOnlyList<ReelTagDto>>> Tags([FromQuery] string? q, [FromQuery] int take = 20)
+        {
+            take = Math.Clamp(take, 1, 50);
+            var s = NormalizeTag(q);
+            var query = from t in _db.ReelTags
+                        join r in _db.Reels on t.ReelId equals r.Id
+                        where !r.SoftDeleted
+                        select t.Tag;
+            if (s != null) query = query.Where(t => t.StartsWith(s));
+            var rows = await query.GroupBy(t => t).Select(g => new { Tag = g.Key, Count = g.Count() })
+                .OrderByDescending(x => x.Count).ThenBy(x => x.Tag).Take(take).ToListAsync();
+            return Ok(rows.Select(x => new ReelTagDto(x.Tag, x.Count)).ToList());
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex TagRegex = new(@"#([\p{L}\p{N}_]{1,50})", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        /// <summary>Açıqlamadakı #heşteqlər (kiçik hərflə, təkrarsız, maks. 15).</summary>
+        public static List<string> ExtractTags(string? caption) =>
+            string.IsNullOrEmpty(caption) ? []
+            : TagRegex.Matches(caption).Select(m => m.Groups[1].Value.ToLower(System.Globalization.CultureInfo.GetCultureInfo("az")))
+                .Distinct().Take(15).ToList();
+
+        private static string? NormalizeTag(string? tag)
+        {
+            var t = tag?.Trim().TrimStart('#');
+            return string.IsNullOrEmpty(t) ? null : (t.Length > 50 ? t[..50] : t).ToLower(System.Globalization.CultureInfo.GetCultureInfo("az"));
+        }
+
+        private async Task SyncTagsAsync(Reel reel)
+        {
+            var tags = ExtractTags(reel.Caption);
+            await _db.ReelTags.Where(t => t.ReelId == reel.Id).ExecuteDeleteAsync();
+            if (tags.Count == 0) return;
+            _db.ReelTags.AddRange(tags.Select(t => new ReelTag { ReelId = reel.Id, Tag = t }));
+            await _db.SaveChangesAsync();
+        }
+
         // ================= BİLDİRİŞ =================
 
+        /// <summary>Bildiriş + push (AppNotifier). Özünə bildiriş getmir.</summary>
         private async Task NotifyAsync(string to, string type, int reelId, int? commentId, string? snippet)
         {
             var me = Me;
-            if (me == null || string.Equals(to, me, StringComparison.OrdinalIgnoreCase)) return;   // özünə bildiriş yox
-            _db.Notifications.Add(new AppNotification
-            {
-                UserName = to,
-                ActorUserName = me,
-                Type = type,
-                ReelId = reelId,
-                CommentId = commentId,
-                Snippet = snippet,
-                CreatedDate = AzTime.Now
-            });
-            await _db.SaveChangesAsync();
+            if (me == null) return;
+            await _notifier.NotifyAsync(to, type, me, reelId, commentId, snippet);
         }
 
         private static string Snippet(ReelComment c)
@@ -371,8 +456,12 @@ namespace DoctorEngine.Api.Controllers.V1
             var liked = me == null
                 ? new HashSet<int>()
                 : (await _db.ReelLikes.Where(l => ids.Contains(l.ReelId) && l.UserName == me).Select(l => l.ReelId).ToListAsync()).ToHashSet();
+            var saved = me == null
+                ? new HashSet<int>()
+                : (await _db.ReelSaves.Where(s => ids.Contains(s.ReelId) && s.UserName == me).Select(s => s.ReelId).ToListAsync()).ToHashSet();
             var users = await UsersAsync(reels.Select(r => r.AuthorUserName));
             var admin = IsAdmin;
+            var site = (_config["Site:BaseUrl"] ?? "https://doctorengine.az").TrimEnd('/');
 
             return reels.Select(r =>
             {
@@ -380,7 +469,8 @@ namespace DoctorEngine.Api.Controllers.V1
                 return new ReelDto(r.Id, "/uploads/reels/" + r.VideoPath, r.Caption,
                     string.IsNullOrWhiteSpace(u.FullName) ? "DoctorEngine" : u.FullName,
                     u.Avatar, Iso(r.CreatedDate), r.LikeCount, r.CommentCount, r.ViewCount,
-                    liked.Contains(r.Id), admin);
+                    liked.Contains(r.Id), admin,
+                    saved.Contains(r.Id), ExtractTags(r.Caption), $"{site}/reel/?id={r.Id}");
             }).ToList();
         }
 

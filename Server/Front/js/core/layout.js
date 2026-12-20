@@ -99,6 +99,11 @@
                         <li><a class="dropdown-item" href="/Account/Profile"><i class="fa-regular fa-id-card"></i> ${t("user.profile")}</a></li>
                         <li><a class="dropdown-item" href="/Chat"><i class="fa-regular fa-comments"></i> ${t("user.chat")}</a></li>
                         <li><a class="dropdown-item" href="/Reservation"><i class="fa-regular fa-calendar-check"></i> ${t("user.book")}</a></li>
+                        <li><a class="dropdown-item" href="/My#garage"><i class="fa-solid fa-car"></i> ${t("Mənim avtomobilim")}</a></li>
+                        <li><a class="dropdown-item" href="/My#repairs"><i class="fa-solid fa-screwdriver-wrench"></i> ${t("Təmirlərim")}</a></li>
+                        <li><a class="dropdown-item" href="/My#warranties"><i class="fa-solid fa-shield-halved"></i> ${t("Zəmanətlərim")}</a></li>
+                        <li><a class="dropdown-item" href="/My#notifications"><i class="fa-regular fa-bell"></i> ${t("Bildirişlər")}</a></li>
+                        <li><a class="dropdown-item" href="/My#reels"><i class="fa-solid fa-clapperboard"></i> ${t("Videolar")}</a></li>
                         ${DE.auth.isAdmin() ? `<li><a class="dropdown-item" href="/Admin"><i class="fa-solid fa-gauge-high"></i> ${t("user.adminPanel")}</a></li>` : ""}
                         <li><hr class="dropdown-divider" /></li>
                         <li><button type="button" class="dropdown-item is-danger" data-de-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> ${t("user.logout")}</button></li>
@@ -160,6 +165,7 @@
                 <a href="/" class="nav-item nav-link${active("Home")}">${t("nav.home")}</a>
                 <a href="/About" class="nav-item nav-link${active("About")}">${t("nav.about")}</a>
                 <a href="/Service" class="nav-item nav-link${active("Service")}">${t("nav.services")}</a>
+                <a href="/My#reels" class="nav-item nav-link${active("Reels")}">${t("Videolar")}</a>
                 <a href="/Reservation" class="nav-item nav-link${active("Reservation")}">${t("nav.reservation")}</a>
                 <a href="/Contact" class="nav-item nav-link${active("Contact", "Chat")}">${t("nav.contact")}</a>
                 <a href="/Assistant" class="nav-item nav-link de-nav-ai${active("Assistant")}"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> ${t("nav.ai")}</a>

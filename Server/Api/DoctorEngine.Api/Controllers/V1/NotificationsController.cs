@@ -46,10 +46,11 @@ namespace DoctorEngine.Api.Controllers.V1
             return Ok(new NotificationPageDto(rows.Select(n =>
             {
                 users.TryGetValue(n.ActorUserName, out var u);
+                var system = n.ActorUserName == DoctorEngineApp.Services.AppNotifier.SystemActor;   // xatırlatma, təmir mərhələsi və s.
                 return new NotificationDto(n.Id, n.Type, n.ActorUserName,
-                    string.IsNullOrWhiteSpace(u?.FullName) ? n.ActorUserName : u!.FullName,
-                    string.IsNullOrEmpty(u?.ProfileImage) ? null : "/uploads/avatars/" + u!.ProfileImage,
-                    n.ReelId, n.CommentId, n.Snippet, n.IsRead, n.CreatedDate.ToString("yyyy-MM-ddTHH:mm:ss"));
+                    system ? "DoctorEngine" : string.IsNullOrWhiteSpace(u?.FullName) ? n.ActorUserName : u!.FullName,
+                    system || string.IsNullOrEmpty(u?.ProfileImage) ? null : "/uploads/avatars/" + u!.ProfileImage,
+                    n.ReelId, n.CommentId, n.Snippet, n.IsRead, n.CreatedDate.ToString("yyyy-MM-ddTHH:mm:ss"), n.RefId, n.RefCode);
             }).ToList(), hasMore, unread));
         }
 

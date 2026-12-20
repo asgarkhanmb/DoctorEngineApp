@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Təmirlərim: rezervasiyalar və təmirin canlı mərhələləri -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineIOS.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineIOS.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineIOS.Views"
+             x:Class="DoctorEngineIOS.Views.RepairsPage"
+             x:DataType="vm:RepairsViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{l:Tr repairs_title}">
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{l:Tr repairs_title}" Subtitle="{l:Tr repairs_subtitle}" Icon="ic_wrench_w.png"
+                      ActionText="{l:Tr booking_new}" ActionCommand="{Binding BookCommand}" />
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Spacing="14" Padding="16,16,16,32">
+                    <Border Style="{StaticResource ErrorBox}" IsVisible="{Binding HasError}">
+                        <Label Text="{Binding ErrorMessage}" TextColor="#7F1D1D" FontSize="13" />
+                    </Border>
+
+                    <Border Style="{StaticResource SoftCard}" Padding="22" IsVisible="{Binding IsEmpty}">
+                        <VerticalStackLayout Spacing="12">
+                            <Border Style="{StaticResource TileIcon}" Background="{StaticResource PrimaryGradient}"><Image Source="ic_wrench_w.png" /></Border>
+                            <Label Text="{l:Tr repairs_empty}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                            <Button Text="{l:Tr booking_new}" Command="{Binding BookCommand}" />
+                            <Button Text="{l:Tr scan_track}" Style="{StaticResource LightButton}" Command="{Binding ScanCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <VerticalStackLayout Spacing="14" BindableLayout.ItemsSource="{Binding Items}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RepairCard">
+                                <Border v:Motion.Appear="True" v:Motion.Press="True" Style="{StaticResource SoftCard}" Padding="16">
+                                    <VerticalStackLayout Spacing="14">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <VerticalStackLayout Spacing="1">
+                                                <Label Text="{Binding Service}" Style="{StaticResource CardTitle}" LineBreakMode="TailTruncation" />
+                                                <Label Text="{Binding When}" Style="{StaticResource Muted}" FontSize="13" />
+                                                <Label Text="{Binding Vehicle}" IsVisible="{Binding HasVehicle}" Style="{StaticResource Muted}" FontSize="13" FontFamily="BarlowSemiBold" />
+                                            </VerticalStackLayout>
+                                            <Border Grid.Column="1" VerticalOptions="Start" Style="{StaticResource Pill}" Padding="10,5" BackgroundColor="{Binding BadgeBg}">
+                                                <Label Text="{Binding Badge}" FontSize="12" FontFamily="BarlowBold" TextColor="{Binding BadgeColor}" />
+                                            </Border>
+                                        </Grid>
+                                        <v:StageStepper Steps="{Binding Steps}" Compact="True" IsVisible="{Binding ShowSteps}" />
+                                        <Label Text="{Binding Reason}" IsVisible="{Binding HasReason}" TextColor="#B00F1D" FontSize="13" />
+                                        <Border IsVisible="{Binding CanReview}" StrokeShape="RoundRectangle 12" StrokeThickness="0" BackgroundColor="#FFF6E5" Padding="12,8">
+                                            <Label Text="{l:Tr repair_rate_cta}" TextColor="#B45309" FontFamily="BarlowBold" FontSize="13" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RepairsViewModel}}, Path=OpenCommand, x:DataType=vm:RepairsViewModel}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

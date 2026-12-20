@@ -85,6 +85,9 @@
             </a>
             <a href="/Chat" class="adm-nav__link" target="_blank" rel="noopener"><i class="fa-regular fa-comments"></i> Canlı çat <i class="fa-solid fa-arrow-up-right-from-square adm-nav__ext"></i></a>
             ${link("/Admin/Warranty", "warranties", "fa-solid fa-shield-halved", "Zəmanətlər")}
+            ${link("/My#admin/reviews", "reviews", "fa-regular fa-star", "Rəylər")}
+            ${link("/My#reels", "reels", "fa-solid fa-clapperboard", "Videolar (Reels)")}
+            ${link("/My#scan", "scan", "fa-solid fa-qrcode", "QR skan")}
 
             <div class="adm-nav__label">Sayt məzmunu</div>
             ${link("/Admin/Slider", "sliders", "fa-regular fa-images", "Slayder")}

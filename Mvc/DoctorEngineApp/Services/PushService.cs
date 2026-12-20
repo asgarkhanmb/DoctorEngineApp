@@ -19,17 +19,22 @@ namespace DoctorEngineApp.Services
         private readonly PushOptions _options;
         private readonly EmailSettings _email;
         private readonly ILogger<PushService> _logger;
+        private readonly AppNotifier _mobile;
 
         public PushService(AppDbContext context, IOptions<PushOptions> options,
-                           IOptions<EmailSettings> email, ILogger<PushService> logger)
+                           IOptions<EmailSettings> email, ILogger<PushService> logger, AppNotifier mobile)
         {
             _context = context;
             _options = options.Value;
             _email = email.Value;
             _logger = logger;
+            _mobile = mobile;
         }
 
         public bool IsConfigured => _options.IsConfigured;
+
+        /// <summary>Web push və ya mobil push (FCM / APNs) qurulub — çat bildirişləri göndərilməlidir.</summary>
+        public bool IsAnyConfigured(MobilePushService mobile) => _options.IsConfigured || mobile.IsConfigured;
         public string? PublicKey => _options.IsConfigured ? _options.PublicKey : null;
 
         public async Task SubscribeAsync(string username, string endpoint, string p256dh, string auth)
@@ -72,7 +77,6 @@ namespace DoctorEngineApp.Services
         /// </summary>
         public async Task NotifyNewMessageAsync(ChatMessageDto msg)
         {
-            if (!_options.IsConfigured) return;
 
             List<string> recipients;
             if (ChatService.GroupIdOf(msg.Conversation) is int gid)
@@ -100,6 +104,10 @@ namespace DoctorEngineApp.Services
                 ).ToListAsync();
             }
 
+            // Mobil tətbiqlər (FCM / APNs) — tətbiq bağlı olanda da dərhal
+            await PushMobileAsync(msg, recipients.Where(r => !string.Equals(r, msg.UserName, StringComparison.OrdinalIgnoreCase)).Distinct().ToList());
+
+            if (!_options.IsConfigured) return;
             var subs = await _context.PushSubscriptions
                 .Where(s => s.UserName != msg.UserName && recipients.Contains(s.UserName))
                 .ToListAsync();
@@ -175,6 +183,46 @@ namespace DoctorEngineApp.Services
                 _context.PushSubscriptions.RemoveRange(expired);
                 await _context.SaveChangesAsync();
             }
+        }
+
+        /// <summary>Çat mesajı → mobil push (alıcının hər cihazına, cihazın dilində).</summary>
+        private async Task PushMobileAsync(ChatMessageDto msg, IReadOnlyCollection<string> recipients)
+        {
+            if (recipients.Count == 0) return;
+            try
+            {
+                var data = new Dictionary<string, string>
+                {
+                    ["type"] = "chat",
+                    ["conversation"] = msg.Conversation ?? "",
+                    ["tag"] = "chat:" + msg.Conversation,
+                    ["id"] = msg.Id.ToString()
+                };
+                await _mobile.PushToUsersAsync(recipients, lang =>
+                {
+                    var body = msg.Message;
+                    if (string.IsNullOrWhiteSpace(body))
+                    {
+                        body = msg.AttachmentType switch
+                        {
+                            "audio" => "🎤 " + Pick(lang, "Səs mesajı", "Voice message", "Голосовое сообщение", "Sesli mesaj"),
+                            "video" => "🎬 " + Pick(lang, "Video", "Video", "Видео", "Video"),
+                            "image" => "📷 " + Pick(lang, "Şəkil", "Photo", "Фото", "Fotoğraf"),
+                            _ => Pick(lang, "Yeni mesaj", "New message", "Новое сообщение", "Yeni mesaj")
+                        };
+                    }
+                    else if (body.Length > 140) body = body[..140] + "…";
+                    var title = msg.IsAdmin ? $"{msg.UserName} · {Pick(lang, "Usta", "Mechanic", "Мастер", "Usta")}" : msg.UserName;
+                    return new MobilePushMessage(title ?? "DoctorEngine", body, data);
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Çat üçün mobil push göndərilmədi");
+            }
+
+            static string Pick(string lang, string az, string en, string ru, string tr) =>
+                lang switch { "en" => en, "ru" => ru, "tr" => tr, _ => az };
         }
 
         private string Subject()

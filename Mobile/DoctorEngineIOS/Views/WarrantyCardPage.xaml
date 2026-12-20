@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Rəqəmsal zəmanət kartı: QR kod, detallar, müddətlər, PDF -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineIOS.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineIOS.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineIOS.Views"
+             x:Class="DoctorEngineIOS.Views.WarrantyCardPage"
+             x:DataType="vm:WarrantyCardViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{l:Tr war_card}">
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{l:Tr war_card}" Subtitle="{Binding Card.Vehicle}" Icon="ic_shield_w.png" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16" Padding="16,16,16,32">
+                <Border Style="{StaticResource ErrorBox}" IsVisible="{Binding HasError}">
+                    <Label Text="{Binding ErrorMessage}" TextColor="#7F1D1D" FontSize="13" />
+                </Border>
+
+                <!-- ===== QR kart ===== -->
+                <Border ClassId="reveal" IsVisible="{Binding HasCard}" StrokeShape="RoundRectangle 24" StrokeThickness="0" Background="{StaticResource HeaderGradient}" Padding="22">
+                    <Border.Shadow><Shadow Brush="#0B2154" Offset="0,12" Radius="26" Opacity="0.28" /></Border.Shadow>
+                    <VerticalStackLayout Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Card.Vehicle}" TextColor="White" FontFamily="BarlowBold" FontSize="20" />
+                                <Label Text="{Binding Card.Customer}" TextColor="#CCFFFFFF" FontSize="13" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" VerticalOptions="Start" Style="{StaticResource Pill}" Padding="10,4" BackgroundColor="{Binding Card.StateBg}">
+                                <Label Text="{Binding Card.StateText}" TextColor="{Binding Card.StateColor}" FontFamily="BarlowBold" FontSize="11.5" />
+                            </Border>
+                        </Grid>
+                        <Border BackgroundColor="White" StrokeShape="RoundRectangle 18" StrokeThickness="0" Padding="14" HorizontalOptions="Center">
+                            <Image Source="{Binding Qr}" WidthRequest="200" HeightRequest="200" />
+                        </Border>
+                        <Label Text="{Binding Card.CodeSpaced}" TextColor="White" FontFamily="BarlowBold" FontSize="22" CharacterSpacing="4" HorizontalTextAlignment="Center">
+                            <Label.GestureRecognizers><TapGestureRecognizer Command="{Binding CopyCodeCommand}" /></Label.GestureRecognizers>
+                        </Label>
+                        <Label Text="{l:Tr war_qr_hint}" TextColor="#B3FFFFFF" FontSize="12" HorizontalTextAlignment="Center" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{Binding Card.Issued}" TextColor="#CCFFFFFF" FontSize="13" />
+                            <Label Grid.Column="1" Text="{Binding Card.Expires}" TextColor="White" FontFamily="BarlowBold" FontSize="13" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="{l:Tr war_add_mine}" IsVisible="{Binding CanClaim}" Command="{Binding ClaimCommand}" />
+
+                <!-- ===== Detallar ===== -->
+                <Border ClassId="reveal" Style="{StaticResource SoftCard}" Padding="18" IsVisible="{Binding HasCard}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{l:Tr war_parts}" Style="{StaticResource CardTitle}" />
+                        <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Card.Items}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WarrantyPart">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout Spacing="0">
+                                            <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                                            <Label Text="{Binding Months}" Style="{StaticResource Muted}" FontSize="12" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1" Text="{Binding Until}" TextColor="{Binding UntilColor}" FontFamily="BarlowBold" FontSize="13" VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Label IsVisible="{Binding Card.HasVin}" Text="{Binding Card.Dto.Vin, StringFormat='VIN {0}'}" Style="{StaticResource Muted}" FontSize="13" FontFamily="BarlowSemiBold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border ClassId="reveal" Style="{StaticResource SoftCard}" Padding="18" IsVisible="{Binding HasCard}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{l:Tr war_terms}" Style="{StaticResource CardTitle}" />
+                        <Label Text="{Binding Card.Dto.Terms}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource Text}, Dark={StaticResource TextDark}}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{l:Tr war_reminder_hint}" Style="{StaticResource Muted}" FontSize="12" HorizontalTextAlignment="Center" IsVisible="{Binding HasCard}" />
+                <Button Text="{l:Tr war_pdf}" Style="{StaticResource NavyButton}" ImageSource="ic_doc_w.png" ContentLayout="Left,8" Command="{Binding PdfCommand}" IsEnabled="{Binding IsNotBusy}" IsVisible="{Binding HasCard}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator Grid.Row="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"
+                           HorizontalOptions="Center" VerticalOptions="Start" Margin="0,8,0,0" />
+    </Grid>
+</ContentPage>

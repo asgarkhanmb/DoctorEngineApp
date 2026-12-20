@@ -24,7 +24,8 @@ public record CreateReservationRequest(
     string WhatsApp,
     int ServiceId,
     DateTime DateTime,
-    string? Note);
+    string? Note,
+    int? VehicleId = null);
 
 /// <param name="TrackingCode">Uğurlu olduqda statusu izləmək üçün kod (tətbiq yadda saxlayır).</param>
 public record CreateReservationResponse(bool Success, string Message, string? TrackingCode);

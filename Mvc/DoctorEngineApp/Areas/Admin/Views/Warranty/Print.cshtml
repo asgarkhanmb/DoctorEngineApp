@@ -1,4 +1,5 @@
 ﻿@model DoctorEngineApp.Models.Warranty
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
 
 @{
     Layout = null;
@@ -92,17 +93,6 @@
                 line-height: 1.6;
             }
 
-        .signature {
-            width: 100%;
-            margin-top: 120px;
-        }
-
-            .signature td {
-                border: none;
-                padding-top: 50px;
-                font-weight: bold;
-            }
-
         .footer {
             margin-top: 50px;
             border-top: 1px solid #ccc;
@@ -160,7 +150,35 @@
             @Model.CreatedDate.ToString("dd.MM.yyyy")
         </p>
 
+        @if (!string.IsNullOrEmpty(Model.Vin))
+        {
+            <p>
+                <strong>VIN:</strong>
+                @Model.Vin
+            </p>
+        }
+
     </div>
+
+    @* Rəqəmsal zəmanət kartı: QR kodu DoctorEngine tətbiqi və ya saytı ilə açmaq olar *@
+    @if (!string.IsNullOrEmpty(Model.Code))
+    {
+        var qrText = DoctorEngineApp.Services.WarrantyCards.QrText(Config["Site:BaseUrl"] ?? "https://doctorengine.az", Model.Code);
+        var qrPng = new QRCoder.PngByteQRCode(new QRCoder.QRCodeGenerator().CreateQrCode(qrText, QRCoder.QRCodeGenerator.ECCLevel.M)).GetGraphic(6);
+        <table style="margin:6px 0 14px 0; border:none;">
+            <tr>
+                <td style="width:130px; border:none; padding:0;">
+                    <img src="data:image/png;base64,@Convert.ToBase64String(qrPng)" style="width:120px; height:120px;" alt="QR" />
+                </td>
+                <td style="border:none; vertical-align:middle; font-size:13px;">
+                    <strong>Rəqəmsal zəmanət kartı</strong><br />
+                    Kod: <strong style="letter-spacing:2px;">@Model.Code</strong><br />
+                    QR kodu DoctorEngine tətbiqində skan edin — kart telefonunuza əlavə olunacaq<br />
+                    və müddəti bitməyə yaxın xatırlatma alacaqsınız.
+                </td>
+            </tr>
+        </table>
+    }
 
     <!-- TABLE -->
     <table>
@@ -201,23 +219,6 @@
         </p>
 
     </div>
-
-    <!-- SIGNATURE -->
-    <table class="signature">
-
-        <tr>
-
-            <td>
-                İmza: ____________________
-            </td>
-
-            <td style="text-align:right;">
-                Möhür: ____________________
-            </td>
-
-        </tr>
-
-    </table>
 
     <!-- FOOTER -->
   

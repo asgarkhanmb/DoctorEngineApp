@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Saxlanılan videolar (Instagram-dakı "Saxlanılanlar" kimi şəbəkə) -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineAndroid.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineAndroid.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineAndroid.Views"
+             xmlns:c="clr-namespace:DoctorEngine.Contracts"
+             x:Class="DoctorEngineAndroid.Views.ReelsSavedPage"
+             x:DataType="vm:ReelsSavedViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{l:Tr reels_saved}">
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{l:Tr reels_saved}" Subtitle="{l:Tr reels_saved_sub}" Icon="ic_bookmark_w.png" />
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Padding="2,2,2,32">
+                    <Label Text="{l:Tr reels_saved_empty}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="24,40" IsVisible="{Binding IsEmpty}" />
+                    <FlexLayout x:Name="Grid3" Wrap="Wrap" BindableLayout.ItemsSource="{Binding Items}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="c:ReelDto">
+                                <!-- Video kadrı yoxdur — tünd kart + açıqlama + bəyənmə sayı -->
+                                <Border Margin="1" StrokeThickness="0" StrokeShape="RoundRectangle 4" Background="{StaticResource HeaderGradient}"
+                                        HeightRequest="190" v:Motion.Press="True" FlexLayout.Basis="32.6%">
+                                    <Grid Padding="10">
+                                        <Image Source="ic_play_w.png" WidthRequest="30" HeightRequest="30" HorizontalOptions="Center" VerticalOptions="Center" Opacity="0.9" />
+                                        <Label Text="{Binding Caption}" TextColor="White" FontSize="11.5" MaxLines="3" LineBreakMode="TailTruncation" VerticalOptions="Start" />
+                                        <HorizontalStackLayout Spacing="4" VerticalOptions="End">
+                                            <Image Source="ic_heart_w.png" WidthRequest="13" HeightRequest="13" VerticalOptions="Center" />
+                                            <Label Text="{Binding Likes}" TextColor="White" FontFamily="BarlowBold" FontSize="12" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ReelsSavedViewModel}}, Path=OpenCommand, x:DataType=vm:ReelsSavedViewModel}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

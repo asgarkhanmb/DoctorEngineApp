@@ -17,3 +17,19 @@ obj/
 
 # Paketlənmiş tətbiqlər (APK, Windows)
 publish/
+
+# Laravel: paketlər (composer install), keş, loglar və canlı məlumatlar (baza, istifadəçi cədvəlləri, yükləmələr)
+Laravel/vendor/
+Laravel/bootstrap/cache/*
+Laravel/storage/app/*
+Laravel/storage/import/
+Laravel/storage/logs/*
+Laravel/storage/framework/cache/*
+Laravel/storage/framework/sessions/*
+Laravel/storage/framework/views/*
+!Laravel/**/.gitkeep
+*.sqlite
+Thumbs.db
+
+# Server ünvanı və SSH istifadəçisi var — public repoya getmir
+Laravel/tools/deploy.sh

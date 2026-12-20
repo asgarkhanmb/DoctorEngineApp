@@ -189,3 +189,74 @@ body.de-dialog-open { overflow: hidden; }
     .de-toast, .de-dialog, .de-dialog-backdrop { transition: none; }
     .de-toast__bar { animation: none; }
 }
+
+/* =====================================================================
+   Rəylər (ana səhifə), paylaşılan video (/reel), təmir izləmə (/track), zəmanət kartı (/warranty)
+   ===================================================================== */
+.de-reviews { padding: 72px 0; background: var(--de-soft, #f5f7fb); }
+.de-reviews__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+.de-reviews__head h2 { color: var(--de-heading); margin: 6px 0 0; }
+.de-reviews__score { display: flex; align-items: center; gap: 10px; background: #fff; padding: 12px 18px; border-radius: 16px; box-shadow: 0 8px 24px rgba(11, 33, 84, .08); }
+.de-reviews__score b { font-family: Barlow, sans-serif; font-size: 34px; color: var(--de-heading); line-height: 1; }
+.de-reviews__score small { color: var(--de-text); }
+.de-reviews__stars { color: #F59E0B; letter-spacing: 1px; white-space: nowrap; }
+.de-reviews__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.de-reviews__card { background: #fff; border-radius: 20px; padding: 20px; box-shadow: 0 8px 24px rgba(11, 33, 84, .08); }
+.de-reviews__card p { margin: 12px 0 0; color: var(--de-text); }
+.de-reviews__top { display: flex; align-items: center; gap: 12px; }
+.de-reviews__top > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.de-reviews__top b { color: var(--de-heading); }
+.de-reviews__top small { color: var(--de-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.de-reviews__avatar, .de-reel__avatar { width: 42px; height: 42px; border-radius: 50%; flex: none; display: grid; place-items: center; overflow: hidden;
+    background: linear-gradient(135deg, var(--de-primary), var(--de-primary-dark)); color: #fff; font-weight: 700; }
+.de-reviews__avatar img, .de-reel__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.de-reviews__reply { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--de-soft); font-size: 14px; color: var(--de-text); }
+
+.de-reel, .de-track, .de-war { padding: 48px 0 72px; }
+.de-reel__wrap { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 32px; align-items: start; }
+.de-reel__player { border-radius: 24px; overflow: hidden; background: #000; aspect-ratio: 9 / 16; box-shadow: 0 16px 40px rgba(11, 33, 84, .25); }
+.de-reel__player video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.de-reel__side { display: flex; flex-direction: column; gap: 16px; }
+.de-reel__author { display: flex; align-items: center; gap: 12px; color: var(--de-heading); font-size: 18px; }
+.de-reel__caption { font-size: 16px; white-space: pre-line; }
+.de-reel__tag { color: var(--de-primary); font-weight: 600; }
+.de-reel__stats { display: flex; gap: 18px; color: var(--de-text); }
+.de-reel__hint { font-size: 13px; color: var(--de-text); }
+@media (max-width: 767px) { .de-reel__wrap { grid-template-columns: 1fr; } .de-reel__player { max-height: 78vh; } }
+
+.de-track__card, .de-war__body { background: #fff; border-radius: 24px; padding: 28px; box-shadow: 0 10px 30px rgba(11, 33, 84, .1); }
+.de-track__head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.de-track__head h2 { color: var(--de-heading); margin: 0 0 4px; }
+.de-track__steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; margin: 28px 0 20px; }
+.de-track__step { position: relative; text-align: center; color: var(--de-text); font-weight: 600; font-size: 14px; }
+.de-track__step::before { content: ""; position: absolute; top: 21px; left: -50%; width: 100%; height: 3px; background: var(--de-border); z-index: 0; }
+.de-track__step:first-child::before { display: none; }
+.de-track__step.is-done::before { background: var(--de-primary); }
+.de-track__dot { position: relative; z-index: 1; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 8px;
+    background: var(--de-border); color: #94a3b8; transition: transform .3s; }
+.de-track__step.is-done .de-track__dot { background: var(--de-primary); color: #fff; }
+.de-track__step.is-done { color: var(--de-heading); }
+.de-track__step.is-current .de-track__dot { box-shadow: 0 0 0 6px var(--de-primary-soft); animation: de-pulse 1.6s ease-in-out infinite; }
+@keyframes de-pulse { 50% { transform: scale(1.08); } }
+.de-track__reason { color: #b00f1d; margin: 18px 0; }
+.de-track__title { margin: 32px 0 14px; color: var(--de-heading); }
+.de-track__history { display: flex; flex-direction: column; gap: 14px; border-left: 3px solid var(--de-border); padding-left: 18px; }
+.de-track__entry { background: #fff; border-radius: 18px; padding: 16px 18px; box-shadow: 0 6px 18px rgba(11, 33, 84, .07); position: relative; }
+.de-track__entry::before { content: ""; position: absolute; left: -27px; top: 20px; width: 14px; height: 14px; border-radius: 50%; background: var(--de-primary); border: 3px solid #fff; }
+.de-track__entry-head { display: flex; justify-content: space-between; gap: 12px; color: var(--de-heading); }
+.de-track__entry-head span { color: var(--de-text); font-size: 13px; }
+.de-track__entry p { margin: 8px 0 0; }
+.de-track__photos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.de-track__photos img { width: 104px; height: 104px; object-fit: cover; border-radius: 12px; }
+
+.de-war__card { max-width: 560px; margin: 0 auto 24px; color: #fff; border-radius: 26px; padding: 26px;
+    background: linear-gradient(135deg, var(--de-navy), var(--de-navy-2)); box-shadow: 0 18px 40px rgba(11, 33, 84, .3); }
+.de-war__card h2 { color: #fff; margin: 14px 0 6px; }
+.de-war__top, .de-war__meta { display: flex; justify-content: space-between; gap: 12px; align-items: center; opacity: .9; }
+.de-war__code { font-family: Barlow, sans-serif; font-size: 26px; letter-spacing: 4px; margin: 8px 0 14px; }
+.de-war__body { max-width: 760px; margin: 0 auto; }
+.de-war__table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+.de-war__table th, .de-war__table td { padding: 10px 8px; border-bottom: 1px solid var(--de-border); text-align: left; }
+.de-war__table th { color: var(--de-heading); }
+.de-war__expired { color: #b00f1d; font-weight: 600; }
+.de-war__terms { white-space: pre-line; }

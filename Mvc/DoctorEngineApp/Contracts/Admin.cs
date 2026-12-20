@@ -36,7 +36,8 @@ public record AdminReservationDto(
     DateTime DateTime,
     string? Note,
     string Status,
-    string? RejectionReason);
+    string? RejectionReason,
+    string? Stage = null);
 
 public record RejectReservationRequest(string Reason);
 

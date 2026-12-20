@@ -7,7 +7,13 @@ namespace DoctorEngine.Contracts;
 /// <param name="Liked">Cari istifadəçi bəyənibmi (girişsiz — false).</param>
 /// <param name="CanDelete">Cari istifadəçi admindirsə — true.</param>
 public record ReelDto(int Id, string VideoUrl, string? Caption, string Author, string? AuthorAvatarUrl, string CreatedAt,
-                      int Likes, int Comments, int Views, bool Liked, bool CanDelete);
+                      int Likes, int Comments, int Views, bool Liked, bool CanDelete,
+                      bool Saved = false, IReadOnlyList<string>? Tags = null, string? ShareUrl = null);
+
+/// <summary>Heşteq və onun videolarının sayı (axtarış / populyar heşteqlər).</summary>
+public record ReelTagDto(string Tag, int Count);
+
+public record ReelSaveResultDto(bool Saved);
 
 public record ReelPageDto(IReadOnlyList<ReelDto> Items, bool HasMore);
 
@@ -50,10 +56,13 @@ public static class ReelStickers
 // Bildirişlər (api/v1/notifications)
 // =====================================================
 
-/// <param name="Type">reel_like | reel_comment | comment_reply | comment_like — tətbiq mətni seçilmiş dildə qurur.</param>
+/// <param name="Type">reel_like | reel_comment | comment_reply | comment_like | repair_stage | reservation_reminder |
+/// vehicle_due | warranty_expiring | review_request | review_approved — tətbiq mətni seçilmiş dildə qurur.</param>
+/// <param name="RefId">Rezervasiya / maşın / zəmanət Id-si (Type-a görə). RefCode — izləmə kodu, mərhələ və s.</param>
 /// <param name="Snippet">Rəyin qısa mətni (stikerdirsə — emoji).</param>
 public record NotificationDto(int Id, string Type, string Actor, string ActorName, string? ActorAvatarUrl,
-                              int? ReelId, int? CommentId, string? Snippet, bool IsRead, string CreatedAt);
+                              int? ReelId, int? CommentId, string? Snippet, bool IsRead, string CreatedAt,
+                              int? RefId = null, string? RefCode = null);
 
 public record NotificationPageDto(IReadOnlyList<NotificationDto> Items, bool HasMore, int Unread);
 

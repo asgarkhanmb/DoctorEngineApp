@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using DoctorEngine.Api.Infrastructure;
 
 namespace DoctorEngine.Api.Controllers.V1
 {
@@ -30,10 +31,12 @@ namespace DoctorEngine.Api.Controllers.V1
         private readonly IContactMessageService _messages;
         private readonly UserManager<AppUser> _users;
         private readonly RoleManager<IdentityRole> _roles;
+        private readonly RepairTracking _repairs;
 
         public AdminController(AppDbContext db, IReservationService reservations, IContactMessageService messages,
-                               UserManager<AppUser> users, RoleManager<IdentityRole> roles)
+                               UserManager<AppUser> users, RoleManager<IdentityRole> roles, RepairTracking repairs)
         {
+            _repairs = repairs;
             _db = db;
             _reservations = reservations;
             _messages = messages;
@@ -56,7 +59,7 @@ namespace DoctorEngine.Api.Controllers.V1
                 .OrderBy(r => r.DateTime)
                 .Take(6)
                 .Select(r => new AdminReservationDto(r.Id, r.FullName, r.Phone, r.WhatsApp, r.Service.Name,
-                    r.DateTime, r.Note, r.Status, r.RejectionReason))
+                    r.DateTime, r.Note, r.Status, r.RejectionReason, r.Stage))
                 .ToListAsync();
 
             return Ok(new AdminDashboardDto(
@@ -77,10 +80,11 @@ namespace DoctorEngine.Api.Controllers.V1
         public async Task<ActionResult<IReadOnlyList<AdminReservationDto>>> Reservations([FromQuery] string? status = null)
         {
             var list = await _reservations.GetAllAsync();
+            var stages = await _db.Reservations.Where(r => r.Stage != null).Select(r => new { r.Id, r.Stage }).ToDictionaryAsync(r => r.Id, r => r.Stage);
             return Ok(list
                 .Where(r => string.IsNullOrEmpty(status) || r.Status == status)
                 .Select(r => new AdminReservationDto(r.Id, r.FullName ?? "", r.Phone ?? "", r.WhatsApp, r.ServiceName ?? "",
-                    r.DateTime, r.Note, r.Status ?? "", r.RejectionReason))
+                    r.DateTime, r.Note, r.Status ?? "", r.RejectionReason, stages.GetValueOrDefault(r.Id)))
                 .ToList());
         }
 
@@ -97,6 +101,50 @@ namespace DoctorEngine.Api.Controllers.V1
             if (string.IsNullOrWhiteSpace(request.Reason)) return Error(400, L.T("İmtina səbəbini yazın."));
             await _reservations.RejectAsync(id, request.Reason.Trim());
             return NoContent();
+        }
+
+        // ================= TƏMİR MƏRHƏLƏLƏRİ (canlı izləmə) =================
+
+        [HttpGet("reservations/{id:int}")]
+        public async Task<ActionResult<AdminReservationDetailDto>> ReservationDetail(int id)
+        {
+            var dto = await _repairs.AdminDetailAsync(id);
+            return dto == null ? Error(404, L.T("Rezervasiya tapılmadı.")) : Ok(dto);
+        }
+
+        /// <summary>
+        /// Mərhələ əlavə et (multipart): stage = Received | Diagnostics | InRepair | Ready, note, photos (maks. 8).
+        /// Müştəriyə bildiriş + push gedir; "Ready" — servis tarixçəsinə yazılır və rəy istənir.
+        /// </summary>
+        [HttpPost("reservations/{id:int}/stage")]
+        [RequestSizeLimit(130L * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 130L * 1024 * 1024)]
+        public async Task<ActionResult<AdminReservationDetailDto>> AddStage(int id, [FromForm] string stage, [FromForm] string? note,
+                                                                           [FromForm] List<IFormFile>? photos)
+        {
+            var error = await _repairs.AddStageAsync(id, stage, note, photos ?? [], User.Identity!.Name!);
+            if (error != null) return Error(400, error);
+            return Ok(await _repairs.AdminDetailAsync(id));
+        }
+
+        /// <summary>QR skan (usta): izləmə kodu (32 hex) və ya zəmanət kodu → nə olduğunu qaytarır.</summary>
+        [HttpGet("scan")]
+        public async Task<ActionResult<ScanResultDto>> Scan([FromQuery] string code)
+        {
+            var c = (code ?? "").Trim();
+            if (DoctorEngineApp.Hubs.ReservationHub.IsValidCode(c))
+            {
+                c = c.ToLowerInvariant();
+                var r = await _db.Reservations.AsNoTracking().Include(x => x.Service).FirstOrDefaultAsync(x => x.TrackingCode == c);
+                if (r != null)
+                    return Ok(new ScanResultDto("reservation", r.Id, c, r.FullName ?? "",
+                        $"{r.Service?.Name} · {r.DateTime:dd.MM.yyyy HH:mm}"));
+            }
+            var wc = c.ToUpperInvariant();
+            var w = await _db.Warranties.AsNoTracking().FirstOrDefaultAsync(x => x.Code == wc && !x.SoftDeleted);
+            if (w != null)
+                return Ok(new ScanResultDto("warranty", w.Id, w.Code!, w.CustomerFullName ?? "", $"{w.VehicleModel} · {w.VehicleYear}"));
+            return Error(404, L.T("Kod tapılmadı."));
         }
 
         [HttpDelete("reservations/{id:int}")]

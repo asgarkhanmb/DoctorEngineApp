@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Rəy yaz: 1–5 ulduz + şərh (admin təsdiqləyəndən sonra dərc olunur) -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineIOS.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineIOS.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineIOS.Views"
+             x:Class="DoctorEngineIOS.Views.ReviewWritePage"
+             x:DataType="vm:ReviewWriteViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{l:Tr review_write}">
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{l:Tr review_write}" Subtitle="{Binding Subtitle}" Icon="ic_star_w.png" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16" Padding="16,24,16,32">
+                <Border ClassId="reveal" Style="{StaticResource SoftCard}" Padding="22">
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="{l:Tr review_question}" Style="{StaticResource CardTitle}" HorizontalTextAlignment="Center" />
+                        <!-- Ulduzlar: toxunduqca dolur -->
+                        <HorizontalStackLayout x:Name="Stars" Spacing="10" HorizontalOptions="Center" BindableLayout.ItemsSource="{Binding StarValues}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:Int32">
+                                    <Label Text="★" FontSize="40" TextColor="#E3E8F0" v:Motion.Press="True">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ReviewWriteViewModel}}, Path=SetRatingCommand, x:DataType=vm:ReviewWriteViewModel}" CommandParameter="{Binding .}" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                        <Label Text="{Binding RatingLabel}" FontFamily="BarlowBold" FontSize="16" TextColor="#F59E0B" HorizontalTextAlignment="Center" />
+                        <Border Style="{StaticResource Field}" StrokeShape="RoundRectangle 14" Padding="14,4">
+                            <Editor Text="{Binding Text}" MaxLength="1000" HeightRequest="130" Placeholder="{l:Tr review_text_ph}" />
+                        </Border>
+                        <Label Text="{l:Tr review_moderation_hint}" Style="{StaticResource Muted}" FontSize="12" />
+                        <Button Text="{l:Tr review_send}" Command="{Binding SubmitCommand}" IsEnabled="{Binding IsNotBusy}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

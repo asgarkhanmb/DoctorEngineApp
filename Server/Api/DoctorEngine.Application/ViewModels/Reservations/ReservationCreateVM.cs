@@ -29,6 +29,9 @@ namespace DoctorEngineApp.ViewModels.Reservations
         [StringLength(1000)]
         public string? Note { get; set; }
 
+        // Qarajdan seçilmiş maşın (daxil olmuş istifadəçinin öz maşını olmalıdır — servis yoxlayır)
+        public int? VehicleId { get; set; }
+
         public List<ServiceVM> Services { get; set; } = new List<ServiceVM>();
     }
 }

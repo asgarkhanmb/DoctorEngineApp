@@ -7,10 +7,12 @@
 @section css {
     <link rel="stylesheet" href="~/css/services.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/about.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/de-features.css" asp-append-version="true" />
 }
 
 @section Scripts {
     <script src="~/js/services.js" asp-append-version="true"></script>
+    <script src="~/js/features/home-reviews.js" asp-append-version="true"></script>
 }
 
 <main>
@@ -63,4 +65,7 @@
     <div class="sv ab ab-home-team">
         <partial name="_TeamSection" model="Model.Technicians" />
     </div>
+
+    <!-- Müştəri rəyləri (wwwroot/js/features/home-reviews.js) -->
+    <div data-de-reviews></div>
 </main>

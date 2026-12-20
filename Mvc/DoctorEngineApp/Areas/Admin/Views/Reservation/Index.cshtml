@@ -76,6 +76,7 @@
                             </td>
                             <td class="adm-actions-col">
                                 <div class="adm-actions">
+                                    <a class="adm-act is-primary" href="/My#admin/repair/@r.Id" title="Təmir mərhələsi" aria-label="Təmir mərhələsi"><i class="fa-solid fa-screwdriver-wrench"></i></a>
                                     @if (!string.IsNullOrWhiteSpace(r.WhatsApp))
                                     {
                                         <a class="adm-act is-success" href="https://wa.me/@Wa(r.WhatsApp)?text=@Uri.EscapeDataString(WaText(r))" target="_blank" rel="noopener" title="WhatsApp ilə yaz" aria-label="WhatsApp ilə yaz"><i class="fa-brands fa-whatsapp"></i></a>

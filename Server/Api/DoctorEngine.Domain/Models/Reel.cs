@@ -89,3 +89,33 @@ namespace DoctorEngineApp.Models
         public DateTime CreatedDate { get; set; } = DateTime.Now;
     }
 }
+
+namespace DoctorEngineApp.Models
+{
+    /// <summary>Yadda saxlanılan video (Instagram-dakı "Saxla" kimi) — yalnız istifadəçinin özü görür.</summary>
+    [Index(nameof(UserName), nameof(ReelId), IsUnique = true)]
+    public class ReelSave
+    {
+        public int Id { get; set; }
+        public int ReelId { get; set; }
+
+        [Required]
+        [MaxLength(256)]
+        public string UserName { get; set; } = string.Empty;
+
+        public DateTime CreatedDate { get; set; } = DateTime.Now;
+    }
+
+    /// <summary>Videonun heşteqi (#mühərrik) — açıqlamadan avtomatik çıxarılır; kiçik hərflə, "#" olmadan.</summary>
+    [Index(nameof(Tag), nameof(ReelId))]
+    [Index(nameof(ReelId))]
+    public class ReelTag
+    {
+        public int Id { get; set; }
+        public int ReelId { get; set; }
+
+        [Required]
+        [MaxLength(50)]
+        public string Tag { get; set; } = string.Empty;
+    }
+}

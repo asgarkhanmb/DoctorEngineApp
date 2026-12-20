@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Təmirin canlı izlənməsi: mərhələlər (usta dəyişən kimi yenilənir), şəkillər, təqvim, yol, zəng, rəy -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineAndroid.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineAndroid.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineAndroid.Views"
+             x:Class="DoctorEngineAndroid.Views.RepairPage"
+             x:DataType="vm:RepairViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{l:Tr repair_title}">
+
+    <ContentPage.Resources>
+        <Style x:Key="QuickAction" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="Padding" Value="8,12" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource SurfaceDark}}" />
+            <Setter Property="Shadow"><Shadow Brush="#0B2154" Offset="0,4" Radius="12" Opacity="0.08" /></Setter>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{l:Tr repair_title}" Subtitle="{Binding Card.Service}" Icon="ic_wrench_w.png"
+                      ActionText="{l:Tr common_share}" ActionCommand="{Binding ShareCommand}" ActionVisible="{Binding HasCard}" />
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Spacing="14" Padding="16,16,16,32">
+                    <Border Style="{StaticResource ErrorBox}" IsVisible="{Binding HasError}">
+                        <Label Text="{Binding ErrorMessage}" TextColor="#7F1D1D" FontSize="13" />
+                    </Border>
+
+                    <!-- ===== Əsas kart: status + mərhələlər ===== -->
+                    <Border ClassId="reveal" Style="{StaticResource SoftCard}" Padding="18" IsVisible="{Binding HasCard}">
+                        <VerticalStackLayout Spacing="16">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Card.Service}" Style="{StaticResource CardTitle}" FontSize="19" />
+                                    <Label Text="{Binding Card.When}" Style="{StaticResource Muted}" FontSize="14" />
+                                    <Label Text="{Binding Card.Vehicle}" IsVisible="{Binding Card.HasVehicle}" Style="{StaticResource Muted}" FontSize="13" FontFamily="BarlowSemiBold" />
+                                </VerticalStackLayout>
+                                <Border Grid.Column="1" VerticalOptions="Start" Style="{StaticResource Pill}" Padding="12,6" BackgroundColor="{Binding Card.BadgeBg}">
+                                    <Label Text="{Binding Card.Badge}" FontSize="13" FontFamily="BarlowBold" TextColor="{Binding Card.BadgeColor}" />
+                                </Border>
+                            </Grid>
+                            <v:StageStepper Steps="{Binding Card.Steps}" IsVisible="{Binding Card.ShowSteps}" />
+                            <Label Text="{Binding Card.Reason}" IsVisible="{Binding Card.HasReason}" TextColor="#B00F1D" FontSize="14" />
+                            <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" Color="{StaticResource Live}" VerticalOptions="Center" />
+                                <Label Text="{l:Tr repair_live}" Style="{StaticResource Muted}" FontSize="12" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ===== Rəy ===== -->
+                    <Border IsVisible="{Binding Card.CanReview}" StrokeShape="RoundRectangle 18" StrokeThickness="0" Background="{StaticResource PrimaryGradient}" Padding="18" v:Motion.Press="True">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{l:Tr repair_ready_title}" TextColor="White" FontFamily="BarlowBold" FontSize="17" />
+                                <Label Text="{l:Tr repair_rate_cta}" TextColor="#E6FFFFFF" FontSize="13" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="★★★★★" TextColor="#FFD54A" FontSize="18" VerticalOptions="Center" />
+                        </Grid>
+                        <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding ReviewCommand}" /></Border.GestureRecognizers>
+                    </Border>
+                    <Label IsVisible="{Binding Card.Reviewed}" HorizontalOptions="Center" Style="{StaticResource Muted}" FontSize="13">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{l:Tr repair_your_rating}" />
+                                <Span Text=" " />
+                                <Span Text="{Binding Card.ReviewStars}" TextColor="#F59E0B" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+
+                    <!-- ===== Tez əməliyyatlar ===== -->
+                    <FlexLayout Direction="Row" Margin="-4,0" IsVisible="{Binding HasCard}">
+                        <Border Style="{StaticResource QuickAction}" FlexLayout.Grow="1" FlexLayout.Basis="0" Margin="4,0" v:Motion.Press="True" IsVisible="{Binding Card.IsUpcoming}">
+                            <VerticalStackLayout Spacing="6">
+                                <Image Source="ic_calendar_r.png" WidthRequest="22" HeightRequest="22" />
+                                <Label Text="{l:Tr cal_add_short}" FontSize="11.5" FontFamily="BarlowSemiBold" HorizontalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                            </VerticalStackLayout>
+                            <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding AddToCalendarCommand}" /></Border.GestureRecognizers>
+                        </Border>
+                        <Border Style="{StaticResource QuickAction}" FlexLayout.Grow="1" FlexLayout.Basis="0" Margin="4,0" v:Motion.Press="True">
+                            <VerticalStackLayout Spacing="6">
+                                <Image Source="ic_nav_r.png" WidthRequest="22" HeightRequest="22" />
+                                <Label Text="{l:Tr map_directions_short}" FontSize="11.5" FontFamily="BarlowSemiBold" HorizontalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                            </VerticalStackLayout>
+                            <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding DirectionsCommand}" /></Border.GestureRecognizers>
+                        </Border>
+                        <Border Style="{StaticResource QuickAction}" FlexLayout.Grow="1" FlexLayout.Basis="0" Margin="4,0" v:Motion.Press="True">
+                            <VerticalStackLayout Spacing="6">
+                                <Image Source="ic_phone_r.png" WidthRequest="22" HeightRequest="22" />
+                                <Label Text="{l:Tr home_call}" FontSize="11.5" FontFamily="BarlowSemiBold" HorizontalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                            </VerticalStackLayout>
+                            <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding CallCommand}" /></Border.GestureRecognizers>
+                        </Border>
+                        <Border Style="{StaticResource QuickAction}" FlexLayout.Grow="1" FlexLayout.Basis="0" Margin="4,0" v:Motion.Press="True">
+                            <VerticalStackLayout Spacing="6">
+                                <Image Source="ic_whatsapp_r.png" WidthRequest="22" HeightRequest="22" />
+                                <Label Text="WhatsApp" FontSize="11.5" FontFamily="BarlowSemiBold" HorizontalTextAlignment="Center" TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                            </VerticalStackLayout>
+                            <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding WhatsAppCommand}" /></Border.GestureRecognizers>
+                        </Border>
+                    </FlexLayout>
+
+                    <!-- ===== Tarixçə: ustanın qeydləri və şəkilləri ===== -->
+                    <Label Text="{l:Tr repair_history}" Style="{StaticResource SectionTitle}" FontSize="19" Margin="2,6,0,0" IsVisible="{Binding Card.HasHistory}" />
+                    <Label Text="{l:Tr repair_history_empty}" Style="{StaticResource Muted}" Margin="2,0" IsVisible="{Binding Card.HasHistory, Converter={StaticResource InvertedBool}}" />
+
+                    <VerticalStackLayout Spacing="0" BindableLayout.ItemsSource="{Binding Card.History}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StageEntry">
+                                <Grid ColumnDefinitions="28,*" ColumnSpacing="10" v:Motion.Appear="True">
+                                    <!-- Zaman xətti -->
+                                    <BoxView WidthRequest="2" Color="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource BorderDark}}" HorizontalOptions="Center" />
+                                    <Border WidthRequest="14" HeightRequest="14" StrokeShape="Ellipse" StrokeThickness="3" Stroke="{AppThemeBinding Light=White, Dark={StaticResource BackgroundDark}}"
+                                            BackgroundColor="{StaticResource Primary}" VerticalOptions="Start" Margin="0,18,0,0" />
+                                    <Border Grid.Column="1" Style="{StaticResource SoftCard}" Padding="14" Margin="0,0,0,12">
+                                        <VerticalStackLayout Spacing="6">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Label Text="{Binding Label}" FontFamily="BarlowBold" FontSize="15" TextColor="{AppThemeBinding Light={StaticResource Navy}, Dark={StaticResource TextDark}}" />
+                                                <Label Grid.Column="1" Text="{Binding When}" Style="{StaticResource Muted}" FontSize="12" />
+                                            </Grid>
+                                            <Label Text="{Binding Note}" IsVisible="{Binding HasNote}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource Text}, Dark={StaticResource TextDark}}" />
+                                            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{Binding HasPhotos}">
+                                                <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Photos}">
+                                                    <BindableLayout.ItemTemplate>
+                                                        <DataTemplate x:DataType="x:String">
+                                                            <Border WidthRequest="96" HeightRequest="96" StrokeShape="RoundRectangle 12" StrokeThickness="0" v:Motion.Press="True">
+                                                                <Image Source="{Binding .}" Aspect="AspectFill" />
+                                                                <Border.GestureRecognizers>
+                                                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RepairViewModel}}, Path=OpenPhotoCommand, x:DataType=vm:RepairViewModel}" CommandParameter="{Binding .}" />
+                                                                </Border.GestureRecognizers>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </BindableLayout.ItemTemplate>
+                                                </HorizontalStackLayout>
+                                            </ScrollView>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Usta: rəyləri təsdiqlə / rədd et / cavab yaz -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:l="clr-namespace:DoctorEngineIOS.Localization"
+             xmlns:vm="clr-namespace:DoctorEngineIOS.ViewModels"
+             xmlns:v="clr-namespace:DoctorEngineIOS.Views"
+             x:Class="DoctorEngineIOS.Views.AdminReviewsPage"
+             x:DataType="vm:AdminReviewsViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             Title="{l:Tr adm_reviews}">
+
+    <Grid RowDefinitions="Auto,Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource BackgroundDark}}">
+        <v:BackHeader Title="{l:Tr adm_reviews}" Subtitle="{l:Tr adm_reviews_sub}" Icon="ic_star_w.png" />
+
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Padding="16,12,16,4">
+            <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Filters}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FilterOption">
+                        <Border Style="{StaticResource Pill}" Padding="14,8" StrokeThickness="1" v:Motion.Press="True"
+                                Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource BorderDark}}"
+                                BackgroundColor="{Binding IsSelected, Converter={StaticResource SelectedBg}}">
+                            <Label Text="{Binding Label}" FontFamily="BarlowSemiBold" FontSize="13" TextColor="{Binding IsSelected, Converter={StaticResource SelectedText}}" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AdminReviewsViewModel}}, Path=SelectFilterCommand, x:DataType=vm:AdminReviewsViewModel}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <ScrollView>
+                <VerticalStackLayout Spacing="12" Padding="16,8,16,32">
+                    <Border Style="{StaticResource ErrorBox}" IsVisible="{Binding HasError}">
+                        <Label Text="{Binding ErrorMessage}" TextColor="#7F1D1D" FontSize="13" />
+                    </Border>
+                    <Label Text="{l:Tr adm_empty}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="0,24" IsVisible="{Binding IsEmpty}" />
+                    <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Items}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ReviewItem">
+                                <Border v:Motion.Appear="True" Style="{StaticResource SoftCard}" Padding="16">
+                                    <VerticalStackLayout Spacing="8">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <VerticalStackLayout Spacing="0">
+                                                <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" FontFamily="BarlowBold" />
+                                                <Label Text="{Binding Meta}" Style="{StaticResource Muted}" FontSize="12" />
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="1" Text="{Binding Stars}" TextColor="#F59E0B" FontSize="16" VerticalOptions="Center" />
+                                        </Grid>
+                                        <Label Text="{Binding Text}" IsVisible="{Binding HasText}" FontSize="14" TextColor="{AppThemeBinding Light={StaticResource Text}, Dark={StaticResource TextDark}}" />
+                                        <Label Text="{Binding Reply, StringFormat='↳ {0}'}" IsVisible="{Binding HasReply}" Style="{StaticResource Muted}" FontSize="13" />
+                                        <FlexLayout Wrap="Wrap" Margin="0,4,0,0">
+                                            <Border Style="{StaticResource Pill}" Padding="12,7" BackgroundColor="#E9F8EF" Margin="0,0,8,8" v:Motion.Press="True">
+                                                <Label Text="{l:Tr review_approve}" TextColor="#15803D" FontFamily="BarlowBold" FontSize="13" />
+                                                <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AdminReviewsViewModel}}, Path=ApproveCommand, x:DataType=vm:AdminReviewsViewModel}" CommandParameter="{Binding .}" /></Border.GestureRecognizers>
+                                            </Border>
+                                            <Border Style="{StaticResource Pill}" Padding="12,7" BackgroundColor="#FFF6E5" Margin="0,0,8,8" v:Motion.Press="True">
+                                                <Label Text="{l:Tr review_reject}" TextColor="#B45309" FontFamily="BarlowBold" FontSize="13" />
+                                                <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AdminReviewsViewModel}}, Path=RejectCommand, x:DataType=vm:AdminReviewsViewModel}" CommandParameter="{Binding .}" /></Border.GestureRecognizers>
+                                            </Border>
+                                            <Border Style="{StaticResource Pill}" Padding="12,7" BackgroundColor="#FDECEE" Margin="0,0,8,8" v:Motion.Press="True">
+                                                <Label Text="{l:Tr chat_delete_btn}" TextColor="#B00F1D" FontFamily="BarlowBold" FontSize="13" />
+                                                <Border.GestureRecognizers><TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AdminReviewsViewModel}}, Path=DeleteCommand, x:DataType=vm:AdminReviewsViewModel}" CommandParameter="{Binding .}" /></Border.GestureRecognizers>
+                                            </Border>
+                                        </FlexLayout>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

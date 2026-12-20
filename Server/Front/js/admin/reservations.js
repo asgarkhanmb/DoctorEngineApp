@@ -44,6 +44,7 @@ ${A.pageHead({ title: "Rezervasiyalar", subtitle: "Müştərilərin onlayn rezer
                     <td><div class="adm-clamp" title="${esc(r.note || "")}">${r.note ? esc(r.note) : "—"}</div></td>
                     <td>${A.statusBadge(r.status)}${r.status === "Rejected" && r.rejectionReason ? `<div class="adm-cell-sub mt-1 adm-clamp" title="${esc(r.rejectionReason)}">${esc(r.rejectionReason)}</div>` : ""}</td>
                     <td class="adm-actions-col"><div class="adm-actions">
+                        <a class="adm-act is-primary" href="/My#admin/repair/${r.id}" title="Təmir mərhələsi" aria-label="Təmir mərhələsi"><i class="fa-solid fa-screwdriver-wrench"></i></a>
                         ${r.whatsApp ? `<a class="adm-act is-success" href="https://wa.me/${esc(wa(r.whatsApp))}?text=${encodeURIComponent(waText(r))}" target="_blank" rel="noopener" title="WhatsApp ilə yaz" aria-label="WhatsApp ilə yaz"><i class="fa-brands fa-whatsapp"></i></a>` : ""}
                         ${r.status === "Pending" ? `
                         <form action="/Admin/Reservation/Confirm/${r.id}" method="post"><button type="submit" class="adm-act is-success" title="Təsdiqlə" aria-label="Təsdiqlə"><i class="fa-solid fa-check"></i></button></form>

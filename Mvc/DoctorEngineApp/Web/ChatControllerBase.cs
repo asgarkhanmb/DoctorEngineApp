@@ -317,7 +317,7 @@ namespace DoctorEngineApp.Web
         /// <summary>Bildirişlər cavabı gecikdirməsin — arxa planda, ayrıca scope ilə göndərilir.</summary>
         private void QueuePush(IReadOnlyCollection<ChatMessageDto> messages)
         {
-            if (!Push.IsConfigured || messages.Count == 0) return;
+            if (messages.Count == 0 || !Push.IsAnyConfigured(HttpContext.RequestServices.GetRequiredService<MobilePushService>())) return;
             _ = Task.Run(async () =>
             {
                 using var scope = _scopeFactory.CreateScope();

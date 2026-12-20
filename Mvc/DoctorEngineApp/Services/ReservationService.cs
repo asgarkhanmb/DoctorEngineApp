@@ -15,9 +15,11 @@ namespace DoctorEngineApp.Services
         private readonly AppDbContext _context;
         private readonly IHubContext<ReservationHub> _hub;
         private readonly ILogger<ReservationService> _logger;
+        private readonly IHttpContextAccessor _http;
 
-        public ReservationService(AppDbContext context, IHubContext<ReservationHub> hub, ILogger<ReservationService> logger)
+        public ReservationService(AppDbContext context, IHubContext<ReservationHub> hub, ILogger<ReservationService> logger, IHttpContextAccessor http)
         {
+            _http = http;
             _context = context;
             _hub = hub;
             _logger = logger;
@@ -84,6 +86,15 @@ namespace DoctorEngineApp.Services
                 RejectionReason = "",
                 TrackingCode = Guid.NewGuid().ToString("N")
             };
+
+            // Daxil olmuş istifadəçi — "Təmirlərim", bildirişlər, rəy; maşın yalnız özününküdürsə bağlanır
+            var me = _http.HttpContext?.User?.Identity?.IsAuthenticated == true ? _http.HttpContext.User.Identity!.Name : null;
+            if (me != null)
+            {
+                reservation.UserName = me;
+                if (model.VehicleId is int vid && await _context.Vehicles.AnyAsync(v => v.Id == vid && v.UserName == me))
+                    reservation.VehicleId = vid;
+            }
 
             await _context.Reservations.AddAsync(reservation);
             await _context.SaveChangesAsync();

@@ -8,11 +8,11 @@ Repo-da üç server hissəsi var, hər biri ayrıca deploy olunur:
 | **JS front** | `Server/Front/` | Sırf statik fayllar: **HTML + CSS + JavaScript**. Heç bir .NET layihəsi deyil. Bütün məlumatı brauzerdən `fetch` ilə API-dən alır | `http://localhost:5021` |
 | **Köhnə MVC sayt** | `Mvc/DoctorEngineApp/` | Tam müstəqil: öz Models/Data/Services kodu, bazaya birbaşa qoşulur (API ilə eyni baza) | `http://localhost:5019` |
 
-API-nin həll faylı: `Server/Api/DoctorEngine.Api.slnx`. Köhnə MVC: `Mvc/DoctorEngineApp.sln`. Mobil: `Mobile/DoctorEngine.Mobile.slnx`. Front build tələb etmir.
+API-nin həll faylı: `Server/Api/DoctorEngine.Api.slnx`. Köhnə MVC: `Mvc/DoctorEngineApp.sln`. Mobil: `Mobile/DoctorEngineAndroid/DoctorEngineAndroid.slnx` və `Mobile/DoctorEngineIOS/DoctorEngineIOS.slnx` (iki ayrı layihə). Front build tələb etmir.
 
 Mobil tətbiq yalnız API ilə işləyir. Ortaq DTO layihəsi yoxdur:
 - API-nin cavab formaları: `Server/Api/DoctorEngine.Application/Contracts`
-- Mobil tətbiqin öz surəti: `Mobile/DoctorEngine.App/Contracts`
+- Mobil tətbiqlərin öz surətləri: `Mobile/DoctorEngineAndroid/Contracts` və `Mobile/DoctorEngineIOS/Contracts`
 
 > Köhnə MVC və API eyni bazanı işlədirsə: AI tərcümə işçisi yalnız birində işləsin — API-də `"Translations:RunWorker": false`.
 > Yüklənmiş fayllar: köhnə MVC öz `wwwroot/uploads`-una, API öz `wwwroot/uploads`-una yazır. Hər ikisi istifadədədirsə,
@@ -56,8 +56,9 @@ Mvc/
 └── DoctorEngineApp/                   Köhnə MVC sayt (müstəqil, Server/Api-yə istinad yoxdur)
 
 Mobile/
-├── DoctorEngine.Mobile.slnx
-└── DoctorEngine.App/                  MAUI tətbiqi (Android / iOS / Windows)
+├── DoctorEngineAndroid/              Android tətbiqi (+ Windows — kompüterdə test üçün), DoctorEngineAndroid.slnx
+└── DoctorEngineIOS/                  iOS tətbiqi (iPhone / iPad), DoctorEngineIOS.slnx
+                                      İki layihə tam ayrıdır (ortaq kod yoxdur) — dəyişikliyi hər ikisinə edin
 ```
 
 ### JS front API ilə necə danışır
@@ -121,6 +122,8 @@ IIS: Application Pool istifadəçisinə `uploads` qovluğuna **yazma** icazəsi 
 | `Translations:RunWorker` | `false` | AI tərcümə işçisini söndürür (köhnə MVC də eyni bazada işləyirsə, işçi yalnız birində olsun) |
 | `ForwardedHeaders:KnownProxies` | `["10.0.0.5"]` | Yalnız API reverse proxy (nginx, köhnə MVC proxy) arxasındadırsa — onun IP-si |
 | `OpenApi:Enabled` | `true` | Production-da `/swagger`-i açır (standart: bağlı) |
+| `MobilePush:Fcm:ServiceAccountFile` | `secrets/firebase-sa.json` | **Android push** (Firebase Console → Project settings → Service accounts → Generate new private key). Və ya `MobilePush__Fcm__ServiceAccountJson` |
+| `MobilePush:Apns:KeyFile`, `KeyId`, `TeamId`, `Production` | `secrets/AuthKey_XXXX.p8` | **iOS push** (Apple Developer → Keys → APNs). `Production: true` — App Store / TestFlight |
 
 Mühit dəyişəni kimi: `ConnectionStrings__Default`, `Jwt__Key`, `Cors__Origins__0` ... (`:` əvəzinə `__`).
 
@@ -165,9 +168,26 @@ Yoxlama:
 
 ## 6. Mobil tətbiq
 
-`Mobile/DoctorEngine.App/Services/AppConfig.cs`:
+`Mobile/DoctorEngineAndroid/Services/AppConfig.cs` və `Mobile/DoctorEngineIOS/Services/AppConfig.cs` (ikisində də eyni):
 - `ProductionUrl = "https://api.doctorengine.az"` — API (məlumat, çat, zəng siqnalları)
 - `ProductionSiteUrl = "https://doctorengine.az"` — JS front (zəng səhifəsi `/Call`)
 - `DevPort = 5020`, `DevSitePort = 5021` — lokal
 
 Domen fərqlidirsə, burada dəyişib APK-nı yenidən yığın.
+
+### Push bildirişləri, linklər (2026-11-23)
+
+Push qurulmayıbsa hər şey işləyir — tətbiq bildirişləri 15 dəqiqədən bir özü yoxlayır. Qurulanda bildirişlər (təmir mərhələsi, xatırlatmalar, çat, bəyənmə/rəy) **dərhal** gəlir.
+
+1. **Firebase (Android)**: Firebase Console-da layihə → Android tətbiqi `az.doctorengine.app` əlavə et →
+   `google-services.json` faylını `Mobile/DoctorEngineAndroid/Platforms/Android/google-services.json` kimi qoy (csproj onu avtomatik götürür) və APK-nı yenidən yığ.
+   Serverdə: service account JSON → `MobilePush:Fcm:ServiceAccountFile`.
+2. **APNs (iOS)**: Apple Developer → Identifiers → `az.doctorengine.app` → *Push Notifications* və *Associated Domains* aç;
+   Keys → APNs açarı (.p8) → `MobilePush:Apns:*`. `Platforms/iOS/Entitlements.plist`-də `aps-environment` (development / production).
+3. **Paylaşılan linklər tətbiqdə açılsın** (`/reel/?id=`, `/track/?c=`, `/warranty/?c=`):
+   - Android: `Server/Front/.well-known/assetlinks.json` → `sha256_cert_fingerprints` = imza açarının SHA-256-sı
+     (`keytool -list -v -keystore doctorengine.keystore`).
+   - iOS: `Server/Front/.well-known/apple-app-site-association` → `REPLACE_TEAMID` = Apple Team ID.
+   - `doctorengine://...` sxemi açarsız işləyir.
+
+Xatırlatmalar (`ReminderWorker`, API-də): 30 dəqiqədən bir, yalnız 10:00–20:00 (Bakı) — sabahkı rezervasiya, maşının yağ dəyişmə / baxım vaxtı, zəmanətin bitməsinə 30 və 7 gün.

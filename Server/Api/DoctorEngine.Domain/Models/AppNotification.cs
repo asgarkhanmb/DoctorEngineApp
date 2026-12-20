@@ -23,13 +23,20 @@ namespace DoctorEngineApp.Models
         [MaxLength(256)]
         public string ActorUserName { get; set; } = string.Empty;
 
-        /// <summary>reel_like | reel_comment | comment_reply | comment_like</summary>
+        /// <summary>reel_like | reel_comment | comment_reply | comment_like | repair_stage | reservation_reminder | vehicle_due | warranty_expiring | review_request | review_approved</summary>
         [Required]
         [MaxLength(32)]
         public string Type { get; set; } = string.Empty;
 
         public int? ReelId { get; set; }
         public int? CommentId { get; set; }
+
+        /// <summary>Başqa obyektə istinad: repair_stage / reservation_reminder / review_request — rezervasiya Id; vehicle_due — maşın Id; warranty_expiring — zəmanət Id.</summary>
+        public int? RefId { get; set; }
+
+        /// <summary>Əlavə məlumat (məs. izləmə kodu, mərhələ, zəmanət kodu) — tətbiq açılanda istifadə olunur.</summary>
+        [MaxLength(64)]
+        public string? RefCode { get; set; }
 
         [MaxLength(200)]
         public string? Snippet { get; set; }
